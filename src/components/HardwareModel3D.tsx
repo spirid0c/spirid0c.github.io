@@ -23,6 +23,9 @@ import type { ComponentHotspotSpec } from '../data/projectComponents';
 interface HardwareModel3DProps {
   model: Model3dId;
   compact?: boolean;
+  interactiveOrbit?: boolean;
+  allowWheelZoom?: boolean;
+  showroomMode?: boolean;
   className?: string;
   hotspots?: ComponentHotspotSpec[];
   selectedHotspotId?: string | null;
@@ -290,7 +293,7 @@ function createSumoPcbTexture(): THREE.CanvasTexture {
 // 3D MODEL BUILDERS
 // ============================================================================
 
-function buildHb9cvScene(scene: THREE.Scene) {
+function buildHb9cvScene(scene: THREE.Object3D) {
   const root = new THREE.Group();
   scene.add(root);
 
@@ -549,7 +552,7 @@ function buildHb9cvScene(scene: THREE.Scene) {
   };
 }
 
-function buildSumoScene(scene: THREE.Scene, startStationary = false) {
+function buildSumoScene(scene: THREE.Object3D, startStationary = false) {
   const stage = new THREE.Group();
   scene.add(stage);
 
@@ -1028,7 +1031,7 @@ function buildSumoScene(scene: THREE.Scene, startStationary = false) {
   };
 }
 
-function buildSafeScene(scene: THREE.Scene) {
+function buildSafeScene(scene: THREE.Object3D) {
   const root = new THREE.Group();
   scene.add(root);
 
@@ -1402,7 +1405,7 @@ interface JrcTelemetry {
   hitFlash: boolean;
 }
 
-function buildJrcScene(scene: THREE.Scene) {
+function buildJrcScene(scene: THREE.Object3D) {
   const root = new THREE.Group();
   scene.add(root);
 
@@ -1941,7 +1944,7 @@ function createListingCardTexture(label: string, price: string, tag: string, tag
   return tex;
 }
 
-function buildProspectiaScene(scene: THREE.Scene) {
+function buildProspectiaScene(scene: THREE.Object3D) {
   const root = new THREE.Group();
   scene.add(root);
 
@@ -2312,7 +2315,7 @@ function createKrakenTopTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function buildGravesScene(scene: THREE.Scene) {
+function buildGravesScene(scene: THREE.Object3D) {
   const root = new THREE.Group();
   scene.add(root);
 
@@ -2734,7 +2737,7 @@ function drawMoistureGlobeScreen(
   }
 }
 
-function buildMoistureScene(scene: THREE.Scene) {
+function buildMoistureScene(scene: THREE.Object3D) {
   const root = new THREE.Group();
   scene.add(root);
 
@@ -3143,6 +3146,106 @@ function buildMoistureScene(scene: THREE.Scene) {
   };
 }
 
+export interface HardwareUnitHandle {
+  update: (elapsed: number, dt: number) => void;
+  dispose: () => void;
+}
+
+/**
+ * Mounts one of the 7 procedural hardware digital twins into an arbitrary
+ * THREE.Object3D parent group so it can be staged inside unified multi-model
+ * scenes such as the circular 3D Showroom Carousel.
+ */
+export function buildHardwareUnit(
+  model: Model3dId,
+  parent: THREE.Object3D
+): HardwareUnitHandle {
+  if (model === 'hb9cv') {
+    const built = buildHb9cvScene(parent);
+    return {
+      update: (elapsed) => built.update(elapsed, false),
+      dispose: built.dispose,
+    };
+  }
+  if (model === 'sumo') {
+    const built = buildSumoScene(parent, false);
+    return {
+      update: (elapsed, dt) => built.update(elapsed, dt),
+      dispose: built.dispose,
+    };
+  }
+  if (model === 'jrc') {
+    const built = buildJrcScene(parent);
+    return {
+      update: (elapsed, dt) => built.update(elapsed, dt),
+      dispose: built.dispose,
+    };
+  }
+  if (model === 'prospectia') {
+    const built = buildProspectiaScene(parent);
+    return {
+      update: (elapsed, dt) => built.update(elapsed, dt),
+      dispose: built.dispose,
+    };
+  }
+  if (model === 'graves') {
+    const built = buildGravesScene(parent);
+    return {
+      update: (elapsed, dt) => built.update(elapsed, dt),
+      dispose: built.dispose,
+    };
+  }
+  if (model === 'moisture') {
+    const built = buildMoistureScene(parent);
+    return {
+      update: (elapsed, dt) => built.update(elapsed, dt),
+      dispose: built.dispose,
+    };
+  }
+  const built = buildSafeScene(parent);
+  return {
+    update: (elapsed, dt) => built.update(elapsed, dt),
+    dispose: built.dispose,
+  };
+}
+
+function createStudioFloorGlowTex(): THREE.CanvasTexture {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  const cx = size / 2;
+  const grad = ctx.createRadialGradient(cx, cx, size * 0.05, cx, cx, size * 0.5);
+  grad.addColorStop(0.0, 'rgba(56, 189, 248, 0.24)');
+  grad.addColorStop(0.45, 'rgba(37, 99, 235, 0.16)');
+  grad.addColorStop(0.7, 'rgba(56, 189, 248, 0.22)');
+  grad.addColorStop(0.8, 'rgba(29, 78, 216, 0.06)');
+  grad.addColorStop(1.0, 'rgba(7, 11, 20, 0.0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createStudioBeamTex(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+  const grad = ctx.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0.0, 'rgba(56, 189, 248, 0.0)');
+  grad.addColorStop(0.22, 'rgba(56, 189, 248, 0.20)');
+  grad.addColorStop(0.75, 'rgba(96, 165, 250, 0.12)');
+  grad.addColorStop(1.0, 'rgba(56, 189, 248, 0.0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 256);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 // ============================================================================
 // REACT THREE.JS VIEWER COMPONENT
 // ============================================================================
@@ -3150,6 +3253,9 @@ function buildMoistureScene(scene: THREE.Scene) {
 export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
   model,
   compact = false,
+  interactiveOrbit = false,
+  allowWheelZoom = true,
+  showroomMode = false,
   className = '',
   hotspots = [],
   selectedHotspotId = null,
@@ -3167,7 +3273,9 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
   const pinElsRef = useRef<Record<string, HTMLButtonElement | null>>({});
   const lineElsRef = useRef<Record<string, SVGPolylineElement | null>>({});
   const dotElsRef = useRef<Record<string, SVGCircleElement | null>>({});
+  const activeBadgeRef = useRef<HTMLDivElement | null>(null);
   const selectedIdRef = useRef<string | null>(selectedHotspotId);
+  const prevSelectedIdRef = useRef<string | null>(selectedHotspotId);
   const showHotspotsRef = useRef<boolean>(showHotspots);
   const hotspotsRef = useRef<ComponentHotspotSpec[]>(hotspots);
 
@@ -3216,12 +3324,17 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
 
   useEffect(() => {
     selectedIdRef.current = selectedHotspotId;
-    if (!compact && selectedHotspotId) {
-      const found = hotspots.find((h) => h.id === selectedHotspotId);
-      if (found) {
-        cameraApiRef.current?.flyTo(found.cameraPreset);
+    if (!compact) {
+      if (selectedHotspotId) {
+        const found = hotspots.find((h) => h.id === selectedHotspotId);
+        if (found) {
+          cameraApiRef.current?.flyTo(found.cameraPreset);
+        }
+      } else if (prevSelectedIdRef.current !== null) {
+        cameraApiRef.current?.resetView();
       }
     }
+    prevSelectedIdRef.current = selectedHotspotId;
   }, [selectedHotspotId, hotspots, compact]);
 
   useEffect(() => {
@@ -3251,32 +3364,35 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
     if (!container) return;
 
     const scene = new THREE.Scene();
+    if (showroomMode && !compact) {
+      scene.fog = new THREE.FogExp2(0x070b14, 0.026);
+    }
 
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
-    const camera = new THREE.PerspectiveCamera(compact ? 38 : 35, width / height, 0.1, 50);
+    const camera = new THREE.PerspectiveCamera(compact ? 38 : 35, width / height, 0.1, 55);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.14;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
     // Studio 3-point + hemisphere engineering lighting
-    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.15);
+    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.18);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
-    keyLight.position.set(4.5, 6.2, 5.2);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.75);
+    keyLight.position.set(4.5, 6.6, 5.2);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.15);
+    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.18);
     rimLight.position.set(-5.0, 3.2, -4.5);
     scene.add(rimLight);
 
@@ -3284,22 +3400,44 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
     fillLight.position.set(-3.0, -1.5, 4.0);
     scene.add(fillLight);
 
+    if (showroomMode && !compact) {
+      const studioSpot = new THREE.SpotLight(0xe0f2fe, 12.0, 22, Math.PI / 4.2, 0.72, 1.2);
+      studioSpot.position.set(0, 7.2, 1.2);
+      studioSpot.target.position.set(0, -0.2, 0);
+      scene.add(studioSpot);
+      scene.add(studioSpot.target);
+    }
+
     // Subtle 3D Luminous Selection Beacon (snaps to active component anchor in full mode!)
     const beaconGroup = new THREE.Group();
     beaconGroup.visible = false;
     const beaconRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.18, 0.016, 12, 32),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 })
+      new THREE.TorusGeometry(showroomMode ? 0.21 : 0.18, showroomMode ? 0.02 : 0.016, 12, 36),
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.95,
+        depthTest: !showroomMode,
+      })
     );
     beaconRing.rotation.x = Math.PI / 2;
+    if (showroomMode) beaconRing.renderOrder = 999;
     const beaconCore = new THREE.Mesh(
-      new THREE.SphereGeometry(0.055, 14, 14),
-      new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.95 })
+      new THREE.SphereGeometry(showroomMode ? 0.06 : 0.055, 16, 16),
+      new THREE.MeshBasicMaterial({
+        color: showroomMode ? 0xe0f2fe : 0x7dd3fc,
+        transparent: true,
+        opacity: 0.98,
+        depthTest: !showroomMode,
+      })
     );
+    if (showroomMode) beaconCore.renderOrder = 1000;
     beaconGroup.add(beaconRing, beaconCore);
     scene.add(beaconGroup);
 
-    // Build selected 3D model
+    // Build selected 3D model inside a dedicated container so Showroom lighting can ground accurately
+    const modelContainer = new THREE.Group();
+    scene.add(modelContainer);
     let disposeModel: () => void = () => {};
     let updateModel: (elapsed: number, dt: number) => void = () => {};
     let anchorsMap: Record<string, THREE.Object3D> = {};
@@ -3363,7 +3501,7 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
     };
 
     if (model === 'hb9cv') {
-      const built = buildHb9cvScene(scene);
+      const built = buildHb9cvScene(modelContainer);
       disposeModel = built.dispose;
       anchorsMap = built.anchors;
       setHb9cvAimRef.current = built.setAimDeg;
@@ -3374,7 +3512,7 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
           setHb9cvS11(s11);
         });
     } else if (model === 'sumo') {
-      const built = buildSumoScene(scene, !compact);
+      const built = buildSumoScene(modelContainer, !compact);
       disposeModel = built.dispose;
       anchorsMap = built.anchors;
       setSumoModeRef.current = (nextMode) => {
@@ -3383,7 +3521,7 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
       };
       updateModel = (elapsed, dt) => built.update(elapsed, dt);
     } else if (model === 'jrc') {
-      const built = buildJrcScene(scene);
+      const built = buildJrcScene(modelContainer);
       disposeModel = built.dispose;
       anchorsMap = built.anchors;
       jrcSwitchTargets = built.switchTargets;
@@ -3398,7 +3536,7 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
       };
       updateModel = (elapsed, dt) => built.update(elapsed, dt, (tel) => setJrcStats(tel));
     } else if (model === 'prospectia') {
-      const built = buildProspectiaScene(scene);
+      const built = buildProspectiaScene(modelContainer);
       disposeModel = built.dispose;
       anchorsMap = built.anchors;
       triggerProspectiaRef.current = () => {
@@ -3408,7 +3546,7 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
       };
       updateModel = (elapsed, dt) => built.update(elapsed, dt);
     } else if (model === 'graves') {
-      const built = buildGravesScene(scene);
+      const built = buildGravesScene(modelContainer);
       disposeModel = built.dispose;
       anchorsMap = built.anchors;
       toggleGravesRef.current = () => {
@@ -3421,7 +3559,7 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
       setGravesCalibRef.current = built.setCalibrated;
       updateModel = (elapsed, dt) => built.update(elapsed, dt, (deg) => setGravesAoa(deg));
     } else if (model === 'moisture') {
-      const built = buildMoistureScene(scene);
+      const built = buildMoistureScene(modelContainer);
       disposeModel = built.dispose;
       anchorsMap = built.anchors;
       toggleMoistureRef.current = () => {
@@ -3432,7 +3570,7 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
       setMoistureGlobeRef.current = built.setManualGlobeDeg;
       updateModel = (elapsed, dt) => built.update(elapsed, dt, (m) => setMoistureMode(m));
     } else {
-      const built = buildSafeScene(scene);
+      const built = buildSafeScene(modelContainer);
       disposeModel = built.dispose;
       anchorsMap = built.anchors;
       raycastTarget = built.remoteGroup;
@@ -3453,6 +3591,89 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
         return true;
       };
       updateModel = (elapsed, dt) => built.update(elapsed, dt, (open) => setSafeOpen(open));
+    }
+
+    // Harmonized Showroom Studio Floor, Luminous Ring & Soft Beam (Showroom Mode Only)
+    let studioGlowTex: THREE.CanvasTexture | null = null;
+    let studioBeamTex: THREE.CanvasTexture | null = null;
+    let studioRingMat: THREE.MeshBasicMaterial | null = null;
+
+    if (showroomMode && !compact) {
+      const modelBox = new THREE.Box3().setFromObject(modelContainer);
+      const modelSize = modelBox.getSize(new THREE.Vector3());
+      const floorY = Number.isFinite(modelBox.min.y) ? modelBox.min.y - 0.04 : -1.05;
+      const ringR = Math.min(3.85, Math.max(2.75, Math.max(modelSize.x, modelSize.z) * 0.54));
+
+      const studioFloor = new THREE.Mesh(
+        new THREE.CircleGeometry(28, 64),
+        new THREE.MeshStandardMaterial({
+          color: 0x070b14,
+          roughness: 0.82,
+          metalness: 0.12,
+        })
+      );
+      studioFloor.rotation.x = -Math.PI / 2;
+      studioFloor.position.y = floorY;
+      studioFloor.receiveShadow = true;
+      scene.add(studioFloor);
+
+      studioGlowTex = createStudioFloorGlowTex();
+      const floorGlow = new THREE.Mesh(
+        new THREE.CircleGeometry(ringR * 1.45, 64),
+        new THREE.MeshBasicMaterial({
+          map: studioGlowTex,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      floorGlow.rotation.x = -Math.PI / 2;
+      floorGlow.position.y = floorY + 0.008;
+      scene.add(floorGlow);
+
+      studioRingMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.65,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const outerRing = new THREE.Mesh(
+        new THREE.RingGeometry(ringR, ringR + 0.065, 96),
+        studioRingMat
+      );
+      outerRing.rotation.x = -Math.PI / 2;
+      outerRing.position.y = floorY + 0.015;
+      scene.add(outerRing);
+
+      const subtleHaloRing = new THREE.Mesh(
+        new THREE.RingGeometry(ringR + 0.42, ringR + 0.445, 96),
+        new THREE.MeshBasicMaterial({
+          color: 0x60a5fa,
+          transparent: true,
+          opacity: 0.16,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        })
+      );
+      subtleHaloRing.rotation.x = -Math.PI / 2;
+      subtleHaloRing.position.y = floorY + 0.012;
+      scene.add(subtleHaloRing);
+
+      studioBeamTex = createStudioBeamTex();
+      const beamCone = new THREE.Mesh(
+        new THREE.CylinderGeometry(ringR * 0.45, ringR * 1.1, 7.6, 48, 1, true),
+        new THREE.MeshBasicMaterial({
+          map: studioBeamTex,
+          transparent: true,
+          opacity: 0.2,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      beamCone.position.y = floorY + 3.8;
+      scene.add(beamCone);
     }
 
     const updateCamera = () => {
@@ -3480,24 +3701,27 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
       },
     };
 
-    // Natural drag-to-orbit + wheel zoom + raycast click (full mode only so card Link clicks work on HomePage!)
+    // Natural drag-to-orbit + optional wheel zoom + raycast click
     const dom = renderer.domElement;
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
+    const canOrbit = !compact || interactiveOrbit;
+    const canWheelZoom = !compact && allowWheelZoom;
 
     const onPointerDown = (e: PointerEvent) => {
-      if (compact) return;
+      if (!canOrbit) return;
       orbit.dragging = true;
       orbit.userInteracted = true;
       orbit.flyTarget = null;
       orbit.lastX = e.clientX;
       orbit.lastY = e.clientY;
       orbit.dragDist = 0;
+      dom.style.cursor = 'grabbing';
       dom.setPointerCapture(e.pointerId);
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (compact || !orbit.dragging) return;
+      if (!canOrbit || !orbit.dragging) return;
       const dx = e.clientX - orbit.lastX;
       const dy = e.clientY - orbit.lastY;
       orbit.lastX = e.clientX;
@@ -3509,9 +3733,10 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
     };
 
     const onPointerUp = (e: PointerEvent) => {
-      if (compact) return;
+      if (!canOrbit) return;
       orbit.dragging = false;
-      if (orbit.dragDist < 6) {
+      dom.style.cursor = 'grab';
+      if (!compact && orbit.dragDist < 6) {
         const rect = dom.getBoundingClientRect();
         pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -3537,19 +3762,28 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
       }
     };
 
+    const onPointerCancel = () => {
+      orbit.dragging = false;
+      if (canOrbit) dom.style.cursor = 'grab';
+    };
+
     const onWheel = (e: WheelEvent) => {
-      if (compact) return;
+      if (!canWheelZoom) return;
       e.preventDefault();
       orbit.flyTarget = null;
       orbit.radius = Math.max(2.6, Math.min(8.8, orbit.radius + e.deltaY * 0.0035));
       updateCamera();
     };
 
-    if (!compact) {
+    if (canOrbit) {
       dom.style.cursor = 'grab';
+      dom.style.touchAction = canWheelZoom ? 'none' : 'pan-y';
       dom.addEventListener('pointerdown', onPointerDown);
       dom.addEventListener('pointermove', onPointerMove);
       dom.addEventListener('pointerup', onPointerUp);
+      dom.addEventListener('pointercancel', onPointerCancel);
+    }
+    if (canWheelZoom) {
       dom.addEventListener('wheel', onWheel, { passive: false });
     }
 
@@ -3606,15 +3840,21 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
 
       updateModel(elapsed, dt);
 
-      // Update 3D selection beacon + project numbered HTML pins at 60 FPS with zero React re-renders
+      if (studioRingMat) {
+        studioRingMat.opacity = 0.6 + Math.sin(elapsed * 2.1) * 0.1;
+      }
+
+      // Update 3D selection beacon + project callouts at 60 FPS with zero React re-renders
       if (!compact) {
         const activeId = selectedIdRef.current;
         const activeAnchor = activeId ? anchorsMap[activeId] : undefined;
-        if (activeAnchor && showHotspotsRef.current) {
+        const showBeacon = Boolean(activeAnchor && (showroomMode || showHotspotsRef.current));
+
+        if (showBeacon && activeAnchor) {
           activeAnchor.getWorldPosition(tmpVec);
           beaconGroup.position.copy(tmpVec);
           beaconGroup.visible = true;
-          const pulse = 1 + Math.sin(elapsed * 5.5) * 0.22;
+          const pulse = 1 + Math.sin(elapsed * 5.2) * 0.22;
           beaconRing.scale.set(pulse, pulse, 1);
           beaconRing.rotation.z = elapsed * 1.4;
         } else {
@@ -3623,63 +3863,82 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
 
         const cw = container.clientWidth;
         const ch = container.clientHeight;
-        const offsetScale = Math.max(0.58, Math.min(1.15, cw / 980));
-        for (const hs of hotspotsRef.current) {
-          const el = pinElsRef.current[hs.id];
-          const lineEl = lineElsRef.current[hs.id];
-          const dotEl = dotElsRef.current[hs.id];
-          const anc = anchorsMap[hs.id];
-          if (!el || !anc) continue;
-          if (!showHotspotsRef.current) {
-            el.style.opacity = '0';
-            el.style.pointerEvents = 'none';
-            if (lineEl) lineEl.style.opacity = '0';
-            if (dotEl) dotEl.style.opacity = '0';
-            continue;
-          }
-          anc.getWorldPosition(tmpVec);
-          tmpVec.project(camera);
-          if (tmpVec.z > 1) {
-            el.style.opacity = '0';
-            el.style.pointerEvents = 'none';
-            if (lineEl) lineEl.style.opacity = '0';
-            if (dotEl) dotEl.style.opacity = '0';
-            continue;
-          }
-          const ax = (tmpVec.x * 0.5 + 0.5) * cw;
-          const ay = (-tmpVec.y * 0.5 + 0.5) * ch;
-          const [odx, ody] = hs.calloutOffset;
-          const rawBx = ax + odx * offsetScale;
-          const rawBy = ay + ody * offsetScale;
-          const bx = Math.max(30, Math.min(cw - 62, rawBx));
-          const by = Math.max(76, Math.min(ch - 78, rawBy));
 
-          // Clean technical CAD elbow point (short diagonal out from anchor, then horizontal shelf to number)
-          const elbowX = bx + (ax > bx ? 18 : -18);
-          const elbowY = by;
-
-          // Shorten final tip slightly (5px back along vector) so the arrowhead touches the target cleanly
-          const vx = ax - elbowX;
-          const vy = ay - elbowY;
-          const vLen = Math.hypot(vx, vy) || 1;
-          const tipX = ax - (vx / vLen) * 5;
-          const tipY = ay - (vy / vLen) * 5;
-
-          if (lineEl) {
-            lineEl.setAttribute(
-              'points',
-              `${bx.toFixed(1)},${by.toFixed(1)} ${elbowX.toFixed(1)},${elbowY.toFixed(1)} ${tipX.toFixed(1)},${tipY.toFixed(1)}`
-            );
-            lineEl.style.opacity = '1';
+        if (showroomMode) {
+          const badgeEl = activeBadgeRef.current;
+          if (badgeEl) {
+            if (showBeacon && activeAnchor) {
+              activeAnchor.getWorldPosition(tmpVec);
+              tmpVec.project(camera);
+              if (tmpVec.z <= 1) {
+                const ax = Math.max(96, Math.min(cw - 96, (tmpVec.x * 0.5 + 0.5) * cw));
+                const ay = Math.max(76, Math.min(ch - 92, (-tmpVec.y * 0.5 + 0.5) * ch - 28));
+                badgeEl.style.transform = `translate3d(${ax.toFixed(1)}px, ${ay.toFixed(1)}px, 0) translate(-50%, -100%)`;
+                badgeEl.style.opacity = '1';
+              } else {
+                badgeEl.style.opacity = '0';
+              }
+            } else {
+              badgeEl.style.opacity = '0';
+            }
           }
-          if (dotEl) {
-            dotEl.setAttribute('cx', ax.toFixed(1));
-            dotEl.setAttribute('cy', ay.toFixed(1));
-            dotEl.style.opacity = '1';
+        } else {
+          const offsetScale = Math.max(0.58, Math.min(1.15, cw / 980));
+          for (const hs of hotspotsRef.current) {
+            const el = pinElsRef.current[hs.id];
+            const lineEl = lineElsRef.current[hs.id];
+            const dotEl = dotElsRef.current[hs.id];
+            const anc = anchorsMap[hs.id];
+            if (!el || !anc) continue;
+            if (!showHotspotsRef.current) {
+              el.style.opacity = '0';
+              el.style.pointerEvents = 'none';
+              if (lineEl) lineEl.style.opacity = '0';
+              if (dotEl) dotEl.style.opacity = '0';
+              continue;
+            }
+            anc.getWorldPosition(tmpVec);
+            tmpVec.project(camera);
+            if (tmpVec.z > 1) {
+              el.style.opacity = '0';
+              el.style.pointerEvents = 'none';
+              if (lineEl) lineEl.style.opacity = '0';
+              if (dotEl) dotEl.style.opacity = '0';
+              continue;
+            }
+            const ax = (tmpVec.x * 0.5 + 0.5) * cw;
+            const ay = (-tmpVec.y * 0.5 + 0.5) * ch;
+            const [odx, ody] = hs.calloutOffset;
+            const rawBx = ax + odx * offsetScale;
+            const rawBy = ay + ody * offsetScale;
+            const bx = Math.max(30, Math.min(cw - 62, rawBx));
+            const by = Math.max(76, Math.min(ch - 78, rawBy));
+
+            const elbowX = bx + (ax > bx ? 18 : -18);
+            const elbowY = by;
+
+            const vx = ax - elbowX;
+            const vy = ay - elbowY;
+            const vLen = Math.hypot(vx, vy) || 1;
+            const tipX = ax - (vx / vLen) * 5;
+            const tipY = ay - (vy / vLen) * 5;
+
+            if (lineEl) {
+              lineEl.setAttribute(
+                'points',
+                `${bx.toFixed(1)},${by.toFixed(1)} ${elbowX.toFixed(1)},${elbowY.toFixed(1)} ${tipX.toFixed(1)},${tipY.toFixed(1)}`
+              );
+              lineEl.style.opacity = '1';
+            }
+            if (dotEl) {
+              dotEl.setAttribute('cx', ax.toFixed(1));
+              dotEl.setAttribute('cy', ay.toFixed(1));
+              dotEl.style.opacity = '1';
+            }
+            el.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0) translate(-50%, -50%)`;
+            el.style.opacity = '1';
+            el.style.pointerEvents = 'auto';
           }
-          el.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0) translate(-50%, -50%)`;
-          el.style.opacity = '1';
-          el.style.pointerEvents = 'auto';
         }
       }
 
@@ -3691,13 +3950,18 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
       cancelAnimationFrame(rafId);
       ro.disconnect();
       io.disconnect();
-      if (!compact) {
+      if (canOrbit) {
         dom.removeEventListener('pointerdown', onPointerDown);
         dom.removeEventListener('pointermove', onPointerMove);
         dom.removeEventListener('pointerup', onPointerUp);
+        dom.removeEventListener('pointercancel', onPointerCancel);
+      }
+      if (canWheelZoom) {
         dom.removeEventListener('wheel', onWheel);
       }
       disposeModel();
+      studioGlowTex?.dispose();
+      studioBeamTex?.dispose();
       scene.traverse((obj) => {
         if (obj instanceof THREE.Mesh) {
           obj.geometry.dispose();
@@ -3707,16 +3971,300 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
       });
       renderer.dispose();
     };
-  }, [model, compact]);
+  }, [model, compact, interactiveOrbit, allowWheelZoom, showroomMode]);
+
+  const activeHotspot = selectedHotspotId
+    ? hotspots.find((h) => h.id === selectedHotspotId) ?? null
+    : null;
+
+  const modelControls = (
+    <>
+      {/* HB9CV: Aim Antenna + L-Matching 2.4 pF / 120 nH */}
+      {model === 'hb9cv' && (
+        <>
+          <label className="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 font-mono text-[10.5px] text-slate-200 ring-1 ring-white/10">
+            <Sliders className="h-3 w-3 text-sky-400" aria-hidden="true" />
+            <span>{isFr ? 'Orienter' : 'Aim'}</span>
+            <input
+              type="range"
+              min={-180}
+              max={180}
+              value={hb9cvAimDeg ?? 0}
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                setHb9cvAimDeg(val);
+                setHb9cvAimRef.current?.(val);
+              }}
+              className="h-1.5 w-20 cursor-pointer accent-sky-400"
+            />
+            <span className="w-9 text-right text-sky-300 tabular-nums">
+              {`${hb9cvAimDeg ?? 0}°`}
+            </span>
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              const next = !hb9cvMatchOn;
+              setHb9cvMatchOn(next);
+              setHb9cvMatchRef.current?.(next);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10.5px] font-semibold transition-all active:scale-95 ${
+              hb9cvMatchOn
+                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                : 'bg-amber-600 text-white hover:bg-amber-700'
+            }`}
+          >
+            <Radio className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              {hb9cvMatchOn
+                ? isFr
+                  ? 'Adaptation L : ON'
+                  : 'L-Match: ON'
+                : isFr
+                  ? 'Adaptation L : OFF'
+                  : 'L-Match: OFF'}
+            </span>
+          </button>
+        </>
+      )}
+
+      {/* JRC: Play SW1-SW4 */}
+      {model === 'jrc' && (
+        <button
+          type="button"
+          onClick={() => toggleJrcModeRef.current?.(!jrcManual)}
+          className="inline-flex items-center gap-2 rounded-full bg-cobalt-600 px-3.5 py-1.5 font-mono text-[11px] font-semibold text-white transition-all hover:bg-cobalt-700 active:scale-95"
+        >
+          <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>
+            {jrcManual
+              ? isFr
+                ? `Mode Joueur · ${jrcStats.activeBtn} (Auto)`
+                : `Play Mode · ${jrcStats.activeBtn} (Auto)`
+              : isFr
+                ? 'Jouer au JRC (SW1–SW4)'
+                : 'Play JRC (SW1–SW4)'}
+          </span>
+        </button>
+      )}
+
+      {/* Prospect'iA: Campaign Burst */}
+      {model === 'prospectia' && (
+        <button
+          type="button"
+          onClick={() => triggerProspectiaRef.current?.()}
+          className="inline-flex items-center gap-2 rounded-full bg-cobalt-600 px-3.5 py-1.5 font-mono text-[11px] font-semibold text-white transition-all hover:bg-cobalt-700 active:scale-95"
+        >
+          <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{isFr ? 'Lancer une campagne IA' : 'Run AI Campaign'}</span>
+        </button>
+      )}
+
+      {/* GRAVES: Target Azimuth + Real -70.61 deg Calibration Toggle */}
+      {model === 'graves' && (
+        <>
+          <label className="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 font-mono text-[10.5px] text-slate-200 ring-1 ring-white/10">
+            <Radar className="h-3 w-3 text-sky-400" aria-hidden="true" />
+            <span>{isFr ? 'Cible' : 'Target'}</span>
+            <input
+              type="range"
+              min={0}
+              max={359}
+              value={gravesManualDeg ?? gravesAoa}
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                setGravesManualDeg(val);
+                setGravesTracking(false);
+                setGravesAzimuthRef.current?.(val);
+              }}
+              className="h-1.5 w-20 cursor-pointer accent-emerald-400"
+            />
+            <span className="w-8 text-right text-sky-300 tabular-nums">{gravesAoa}°</span>
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              const next = !gravesCalib;
+              setGravesCalib(next);
+              setGravesCalibRef.current?.(next);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10.5px] font-semibold transition-all active:scale-95 ${
+              gravesCalib
+                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                : 'bg-rose-600 text-white hover:bg-rose-700'
+            }`}
+          >
+            <span>
+              {gravesCalib
+                ? isFr
+                  ? 'Calib −70,61° : ON'
+                  : 'Calib −70.61°: ON'
+                : isFr
+                  ? 'Calib −70,61° : OFF'
+                  : 'Calib −70.61°: OFF'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => toggleGravesRef.current?.()}
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1.5 font-mono text-[10.5px] font-medium text-slate-200 hover:bg-white/20"
+          >
+            <span>{gravesTracking ? (isFr ? 'Pause' : 'Hold') : 'Auto'}</span>
+          </button>
+        </>
+      )}
+
+      {/* Moisture Commons: Trackball Dial + Wind/Rain Sanwa Buttons */}
+      {model === 'moisture' && (
+        <>
+          <label className="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 font-mono text-[10.5px] text-slate-200 ring-1 ring-white/10">
+            <Sliders className="h-3 w-3 text-sky-400" aria-hidden="true" />
+            <span>Trackball</span>
+            <input
+              type="range"
+              min={0}
+              max={360}
+              value={moistureDialDeg ?? 180}
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                setMoistureDialDeg(val);
+                setMoistureGlobeRef.current?.(val);
+              }}
+              className="h-1.5 w-20 cursor-pointer accent-sky-400"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => toggleMoistureRef.current?.()}
+            className="inline-flex items-center gap-1.5 rounded-full bg-cobalt-600 px-3 py-1.5 font-mono text-[10.5px] font-semibold text-white transition-all hover:bg-cobalt-700 active:scale-95"
+          >
+            <Droplets className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              {moistureMode === 'wind'
+                ? isFr
+                  ? 'Sanwa · Pluie'
+                  : 'Sanwa · Rain'
+                : isFr
+                  ? 'Sanwa · Vents'
+                  : 'Sanwa · Wind'}
+            </span>
+          </button>
+        </>
+      )}
+
+      {/* HackRF Safe: 3-step Real RF Capture & Replay Workflow */}
+      {model === 'safe' && (
+        <>
+          <button
+            type="button"
+            onClick={() => triggerSafeRef.current?.()}
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 font-mono text-[10.5px] font-semibold text-slate-100 transition-all hover:bg-white/20 active:scale-95"
+          >
+            {safeOpen ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
+            <span>
+              {safeOpen
+                ? isFr
+                  ? 'Refermer'
+                  : 'Lock'
+                : isFr
+                  ? '1. Télécommande'
+                  : '1. Remote'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => triggerSafeCaptureRef.current?.()}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10.5px] font-semibold transition-all active:scale-95 ${
+              safeCaptured
+                ? 'bg-amber-600 text-white hover:bg-amber-700'
+                : 'bg-cobalt-600 text-white hover:bg-cobalt-700'
+            }`}
+          >
+            <Radio className="h-3 w-3" aria-hidden="true" />
+            <span>{isFr ? '2. RX 52-bit' : '2. Capture RX'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => triggerSafeReplayRef.current?.()}
+            className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1.5 font-mono text-[10.5px] font-semibold text-white transition-all hover:bg-emerald-700 active:scale-95"
+          >
+            <Unlock className="h-3 w-3" aria-hidden="true" />
+            <span>{isFr ? '3. TX HackRF' : '3. Replay TX'}</span>
+          </button>
+        </>
+      )}
+
+      {/* Mini-Sumo: Stationary Inspection (Default) / Patrol / Drop Opponent */}
+      {model === 'sumo' && (
+        <div className="inline-flex items-center gap-0.5 font-mono text-[10.5px]">
+          <button
+            type="button"
+            onClick={() => setSumoModeRef.current?.('idle')}
+            className={`rounded-full px-3 py-1.5 font-semibold transition-colors ${
+              sumoMode === 'idle'
+                ? 'bg-cobalt-600 text-white'
+                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isFr ? 'Inspection' : 'Inspect'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSumoModeRef.current?.('patrol')}
+            className={`rounded-full px-3 py-1.5 font-semibold transition-colors ${
+              sumoMode === 'patrol'
+                ? 'bg-cobalt-600 text-white'
+                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isFr ? 'Patrouille' : 'Patrol'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSumoModeRef.current?.('opponent')}
+            className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 font-semibold transition-colors ${
+              sumoMode === 'opponent'
+                ? 'bg-rose-600 text-white'
+                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            <Swords className="h-3 w-3" aria-hidden="true" />
+            <span>{isFr ? 'Adversaire' : 'Opponent'}</span>
+          </button>
+        </div>
+      )}
+    </>
+  );
 
   return (
     <div
-      className={`relative h-full w-full overflow-hidden bg-[radial-gradient(ellipse_at_top,_#172554_0%,_#0B101B_62%,_#060910_100%)] ${className}`}
+      className={`relative h-full w-full overflow-hidden ${
+        showroomMode
+          ? 'bg-[radial-gradient(ellipse_at_top,_#162447_0%,_#090E1A_58%,_#060910_100%)]'
+          : 'bg-[radial-gradient(ellipse_at_top,_#172554_0%,_#0B101B_62%,_#060910_100%)]'
+      } ${className}`}
     >
       <div ref={mountRef} className="h-full w-full" />
 
-      {/* CAD Leader-Line Arrows + Compact Circular Number Callouts (Full Mode Only) */}
-      {!compact && hotspots.length > 0 && (
+      {/* Single Clean Floating Label for Active Component (Showroom Mode Only — Zero Arrows!) */}
+      {!compact && showroomMode && (
+        <div
+          ref={activeBadgeRef}
+          style={{ opacity: 0 }}
+          className="pointer-events-none absolute left-0 top-0 z-20 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-ink/85 px-2.5 py-1 font-mono text-[10.5px] font-medium text-white shadow-xl backdrop-blur-md ring-1 ring-sky-400/50 transition-opacity duration-200"
+        >
+          {activeHotspot && (
+            <>
+              <span className="font-semibold text-sky-300">{activeHotspot.code}</span>
+              <span className="text-white/25">·</span>
+              <span>{t(activeHotspot.name)}</span>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Legacy CAD Leader-Line Arrows (Non-Showroom Mode Only) */}
+      {!compact && !showroomMode && hotspots.length > 0 && (
         <>
           <svg
             aria-hidden="true"
@@ -3799,7 +4347,6 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
                   }`}
                 >
                   <span>{hs.code}</span>
-                  {/* Compact hover micro-label so numbers take zero space at rest */}
                   <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-ink/95 px-2 py-0.5 font-sans text-[10.5px] font-medium text-white opacity-0 shadow-md ring-1 ring-white/15 transition-opacity group-hover:opacity-100">
                     {t(hs.name)}
                   </span>
@@ -3810,43 +4357,45 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
         </>
       )}
 
-      {/* Live 3D Hardware Telemetry Badge */}
-      <div
-        className={`pointer-events-none absolute top-3 z-20 inline-flex items-center gap-1.5 rounded-md bg-ink/80 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-sky-300 backdrop-blur-sm ring-1 ring-white/10 ${
-          centerTelemetry ? 'left-1/2 hidden -translate-x-1/2 md:inline-flex' : 'left-3'
-        }`}
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-        <span>
-          {model === 'hb9cv' &&
-            `3D · HB9CV 144 MHZ · ${hb9cvRssi} dBm · S11 ${hb9cvS11.toFixed(1)} dB`}
-          {model === 'sumo' &&
-            `3D · MINI-SUMO · ${
-              sumoMode === 'opponent'
-                ? isFr
-                  ? 'CIBLE IR VERROUILLÉE'
-                  : 'IR TARGET LOCKED'
-                : sumoMode === 'patrol'
+      {/* Live 3D Hardware Telemetry Badge (Hidden in Minimal Showroom Mode) */}
+      {!showroomMode && (
+        <div
+          className={`pointer-events-none absolute top-3 z-20 inline-flex items-center gap-1.5 rounded-md bg-ink/80 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-sky-300 backdrop-blur-sm ring-1 ring-white/10 ${
+            centerTelemetry ? 'left-1/2 hidden -translate-x-1/2 md:inline-flex' : 'left-3'
+          }`}
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span>
+            {model === 'hb9cv' &&
+              `3D · HB9CV 144 MHZ · ${hb9cvRssi} dBm · S11 ${hb9cvS11.toFixed(1)} dB`}
+            {model === 'sumo' &&
+              `3D · MINI-SUMO · ${
+                sumoMode === 'opponent'
                   ? isFr
-                    ? 'PATROUILLE LIGNE BLANCHE'
-                    : 'WHITE-LINE PATROL'
-                  : '335.59 g · INSPECTION'
-            }`}
-          {model === 'safe' &&
-            `3D · HACKRF 433.92 MHZ · ${safeOpen ? (isFr ? 'DÉVERROUILLÉ' : 'UNLOCKED') : safeCaptured ? '52-BIT CAPTURED' : 'LOCKED'}`}
-          {model === 'jrc' &&
-            `3D · JRC PCB · ${jrcStats.lastReactionMs} ms · SCORE ${String(jrcStats.score).padStart(2, '0')}`}
-          {model === 'prospectia' &&
-            `3D · PROSPECT'IA · ${prospectCount} LEADS · +2H/DAY`}
-          {model === 'graves' &&
-            `3D · KRAKENSDR · AOA ${String(gravesAoa).padStart(3, '0')}° · ${gravesCalib ? 'CAL −70.61°' : 'RAW UNCALIB'}`}
-          {model === 'moisture' &&
-            `3D · VINCI #182 · HMI → GLOBE · ${moistureMode === 'wind' ? 'WIND' : 'RAIN'}`}
-        </span>
-      </div>
+                    ? 'CIBLE IR VERROUILLÉE'
+                    : 'IR TARGET LOCKED'
+                  : sumoMode === 'patrol'
+                    ? isFr
+                      ? 'PATROUILLE LIGNE BLANCHE'
+                      : 'WHITE-LINE PATROL'
+                    : '335.59 g · INSPECTION'
+              }`}
+            {model === 'safe' &&
+              `3D · HACKRF 433.92 MHZ · ${safeOpen ? (isFr ? 'DÉVERROUILLÉ' : 'UNLOCKED') : safeCaptured ? '52-BIT CAPTURED' : 'LOCKED'}`}
+            {model === 'jrc' &&
+              `3D · JRC PCB · ${jrcStats.lastReactionMs} ms · SCORE ${String(jrcStats.score).padStart(2, '0')}`}
+            {model === 'prospectia' &&
+              `3D · PROSPECT'IA · ${prospectCount} LEADS · +2H/DAY`}
+            {model === 'graves' &&
+              `3D · KRAKENSDR · AOA ${String(gravesAoa).padStart(3, '0')}° · ${gravesCalib ? 'CAL −70.61°' : 'RAW UNCALIB'}`}
+            {model === 'moisture' &&
+              `3D · VINCI #182 · HMI → GLOBE · ${moistureMode === 'wind' ? 'WIND' : 'RAIN'}`}
+          </span>
+        </div>
+      )}
 
-      {/* Top-Right Studio Camera & Pin Controls (Full Mode Only) */}
-      {!compact && (
+      {/* Top-Right Studio Camera & Pin Controls (Legacy Full Mode Only) */}
+      {!compact && !showroomMode && (
         <div className="absolute right-3 top-14 z-20 flex flex-col gap-1.5 sm:top-12">
           <div className="inline-flex flex-col overflow-hidden rounded-lg bg-ink/80 backdrop-blur-md ring-1 ring-white/15">
             <button
@@ -3894,272 +4443,42 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
         </div>
       )}
 
-      {/* Interactive Tactile Control Bar (Full Workbench Mode Only) */}
-      {!compact && (
+      {/* Showroom-Style Single Centered Bottom Pill (Showroom Mode Only) */}
+      {!compact && showroomMode && (
+        <div className="pointer-events-none absolute inset-x-4 bottom-5 z-20 flex justify-center">
+          <div className="pointer-events-auto inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-2xl bg-ink/80 px-2 py-1.5 shadow-2xl backdrop-blur-xl ring-1 ring-white/15 sm:rounded-full">
+            {modelControls}
+            {bottomLeftSlot && (
+              <>
+                <span className="mx-1 hidden h-4 w-px bg-white/15 sm:inline-block" aria-hidden="true" />
+                {bottomLeftSlot}
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Legacy Interactive Tactile Control Bar (Non-Showroom Full Mode Only) */}
+      {!compact && !showroomMode && (
         <div className="pointer-events-none absolute inset-x-4 bottom-4 z-20 flex flex-wrap items-end justify-between gap-2.5">
           <div className="pointer-events-auto flex flex-wrap items-center gap-2">
             {bottomLeftSlot}
-            <div className="hidden items-center gap-1.5 rounded-lg bg-ink/75 px-2.5 py-1.5 font-mono text-[10px] text-slate-300 backdrop-blur-sm ring-1 ring-white/10 xl:inline-flex">
+            <div className="hidden items-center gap-1.5 rounded-lg bg-ink/75 px-2.5 py-1.5 font-mono text-[10px] text-slate-300 backdrop-blur-sm ring-1 ring-white/10 lg:inline-flex">
               <Move className="h-3 w-3 text-sky-400" aria-hidden="true" />
-              <span>{isFr ? 'Glisser · Molette zoom · Cliquer repères' : 'Drag · Scroll zoom · Click pins'}</span>
+              <span>
+                {allowWheelZoom
+                  ? isFr
+                    ? 'Glisser · Molette zoom · Cliquer repères'
+                    : 'Drag · Scroll zoom · Click pins'
+                  : isFr
+                    ? 'Glisser 360° · Commandes en direct →'
+                    : 'Drag 360° · Live controls →'}
+              </span>
             </div>
           </div>
 
           <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
-            {/* HB9CV: Aim Antenna + L-Matching 2.4 pF / 120 nH */}
-            {model === 'hb9cv' && (
-              <>
-                <label className="inline-flex items-center gap-2 rounded-lg bg-ink/85 px-3 py-1.5 font-mono text-[10.5px] text-slate-200 backdrop-blur-md ring-1 ring-white/15">
-                  <Sliders className="h-3 w-3 text-sky-400" aria-hidden="true" />
-                  <span>{isFr ? 'Orienter' : 'Aim'}</span>
-                  <input
-                    type="range"
-                    min={-180}
-                    max={180}
-                    value={hb9cvAimDeg ?? 0}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setHb9cvAimDeg(val);
-                      setHb9cvAimRef.current?.(val);
-                    }}
-                    className="h-1.5 w-20 cursor-pointer accent-sky-400"
-                  />
-                  <span className="w-9 text-right text-sky-300 tabular-nums">
-                    {`${hb9cvAimDeg ?? 0}°`}
-                  </span>
-                </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !hb9cvMatchOn;
-                    setHb9cvMatchOn(next);
-                    setHb9cvMatchRef.current?.(next);
-                  }}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[10.5px] font-semibold shadow-md transition-all active:scale-95 ${
-                    hb9cvMatchOn
-                      ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                      : 'bg-amber-600 text-white hover:bg-amber-700'
-                  }`}
-                >
-                  <Radio className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>
-                    {hb9cvMatchOn
-                      ? isFr
-                        ? 'Adaptation L (2,4 pF / 120 nH) : ON'
-                        : 'L-Match (2.4 pF / 120 nH): ON'
-                      : isFr
-                        ? 'Adaptation L : OFF (−2,8 dB)'
-                        : 'L-Match: OFF (−2.8 dB)'}
-                  </span>
-                </button>
-              </>
-            )}
-
-            {/* JRC: Play SW1-SW4 */}
-            {model === 'jrc' && (
-              <button
-                type="button"
-                onClick={() => toggleJrcModeRef.current?.(!jrcManual)}
-                className="inline-flex items-center gap-2 rounded-lg bg-cobalt-600 px-3.5 py-2 font-mono text-[11px] font-semibold text-white shadow-md transition-all hover:bg-cobalt-700 active:scale-95"
-              >
-                <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {jrcManual
-                    ? isFr
-                      ? `Mode Joueur · Clique ${jrcStats.activeBtn} (Auto)`
-                      : `Play Mode · Click ${jrcStats.activeBtn} (Auto)`
-                    : isFr
-                      ? 'Jouer au JRC (cliquer SW1–SW4)'
-                      : 'Play JRC (Click SW1–SW4)'}
-                </span>
-              </button>
-            )}
-
-            {/* Prospect'iA: Campaign Burst */}
-            {model === 'prospectia' && (
-              <button
-                type="button"
-                onClick={() => triggerProspectiaRef.current?.()}
-                className="inline-flex items-center gap-2 rounded-lg bg-cobalt-600 px-3.5 py-2 font-mono text-[11px] font-semibold text-white shadow-md transition-all hover:bg-cobalt-700 active:scale-95"
-              >
-                <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{isFr ? 'Lancer une campagne IA' : 'Run AI Campaign Burst'}</span>
-              </button>
-            )}
-
-            {/* GRAVES: Target Azimuth + Real -70.61 deg Calibration Toggle */}
-            {model === 'graves' && (
-              <>
-                <label className="inline-flex items-center gap-2 rounded-lg bg-ink/85 px-3 py-1.5 font-mono text-[10.5px] text-slate-200 backdrop-blur-md ring-1 ring-white/15">
-                  <Radar className="h-3 w-3 text-sky-400" aria-hidden="true" />
-                  <span>{isFr ? 'Cible' : 'Target'}</span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={359}
-                    value={gravesManualDeg ?? gravesAoa}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setGravesManualDeg(val);
-                      setGravesTracking(false);
-                      setGravesAzimuthRef.current?.(val);
-                    }}
-                    className="h-1.5 w-20 cursor-pointer accent-emerald-400"
-                  />
-                  <span className="w-8 text-right text-sky-300 tabular-nums">{gravesAoa}°</span>
-                </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !gravesCalib;
-                    setGravesCalib(next);
-                    setGravesCalibRef.current?.(next);
-                  }}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[10.5px] font-semibold shadow-md transition-all active:scale-95 ${
-                    gravesCalib
-                      ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                      : 'bg-rose-600 text-white hover:bg-rose-700'
-                  }`}
-                >
-                  <span>
-                    {gravesCalib
-                      ? isFr
-                        ? 'Calibration −70,61° : ON'
-                        : 'Calib −70.61°: ON'
-                      : isFr
-                        ? 'Calibration −70,61° : OFF'
-                        : 'Calib −70.61°: OFF'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toggleGravesRef.current?.()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-ink/85 px-2.5 py-1.5 font-mono text-[10.5px] font-medium text-slate-200 ring-1 ring-white/15 hover:bg-white/10"
-                >
-                  <span>{gravesTracking ? (isFr ? 'Pause' : 'Hold') : 'Auto'}</span>
-                </button>
-              </>
-            )}
-
-            {/* Moisture Commons: Trackball Dial + Wind/Rain Sanwa Buttons */}
-            {model === 'moisture' && (
-              <>
-                <label className="inline-flex items-center gap-2 rounded-lg bg-ink/85 px-3 py-1.5 font-mono text-[10.5px] text-slate-200 backdrop-blur-md ring-1 ring-white/15">
-                  <Sliders className="h-3 w-3 text-sky-400" aria-hidden="true" />
-                  <span>Trackball</span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={360}
-                    value={moistureDialDeg ?? 180}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setMoistureDialDeg(val);
-                      setMoistureGlobeRef.current?.(val);
-                    }}
-                    className="h-1.5 w-20 cursor-pointer accent-sky-400"
-                  />
-                </label>
-                <button
-                  type="button"
-                  onClick={() => toggleMoistureRef.current?.()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-cobalt-600 px-3 py-1.5 font-mono text-[10.5px] font-semibold text-white shadow-md transition-all hover:bg-cobalt-700 active:scale-95"
-                >
-                  <Droplets className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>
-                    {moistureMode === 'wind'
-                      ? isFr
-                        ? 'Sanwa Jaune · Pluie'
-                        : 'Yellow Sanwa · Rain'
-                      : isFr
-                        ? 'Sanwa Bleu · Vents'
-                        : 'Blue Sanwa · Wind'}
-                  </span>
-                </button>
-              </>
-            )}
-
-            {/* HackRF Safe: 3-step Real RF Capture & Replay Workflow */}
-            {model === 'safe' && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => triggerSafeRef.current?.()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-ink/85 px-3 py-1.5 font-mono text-[10.5px] font-semibold text-slate-100 ring-1 ring-white/15 transition-all hover:bg-white/15 active:scale-95"
-                >
-                  {safeOpen ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
-                  <span>
-                    {safeOpen
-                      ? isFr
-                        ? 'Refermer'
-                        : 'Lock'
-                      : isFr
-                        ? '1. Télécommande'
-                        : '1. Remote'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => triggerSafeCaptureRef.current?.()}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[10.5px] font-semibold shadow-md transition-all active:scale-95 ${
-                    safeCaptured
-                      ? 'bg-amber-600 text-white hover:bg-amber-700'
-                      : 'bg-cobalt-600 text-white hover:bg-cobalt-700'
-                  }`}
-                >
-                  <Radio className="h-3 w-3" aria-hidden="true" />
-                  <span>{isFr ? '2. Capturer 52-bit (RX)' : '2. Capture 52-bit (RX)'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => triggerSafeReplayRef.current?.()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 font-mono text-[10.5px] font-semibold text-white shadow-md transition-all hover:bg-emerald-700 active:scale-95"
-                >
-                  <Unlock className="h-3 w-3" aria-hidden="true" />
-                  <span>{isFr ? '3. Rejouer HackRF (TX)' : '3. Replay HackRF (TX)'}</span>
-                </button>
-              </>
-            )}
-
-            {/* Mini-Sumo: Stationary Inspection (Default) / Patrol / Drop Opponent */}
-            {model === 'sumo' && (
-              <div className="inline-flex items-center overflow-hidden rounded-lg bg-ink/85 p-0.5 font-mono text-[10.5px] backdrop-blur-md ring-1 ring-white/15">
-                <button
-                  type="button"
-                  onClick={() => setSumoModeRef.current?.('idle')}
-                  className={`rounded-md px-3 py-1.5 font-semibold transition-colors ${
-                    sumoMode === 'idle'
-                      ? 'bg-cobalt-600 text-white'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  {isFr ? 'Immobile (Inspection)' : 'Static (Inspect)'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSumoModeRef.current?.('patrol')}
-                  className={`rounded-md px-3 py-1.5 font-semibold transition-colors ${
-                    sumoMode === 'patrol'
-                      ? 'bg-cobalt-600 text-white'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  {isFr ? 'Patrouille' : 'Patrol'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSumoModeRef.current?.('opponent')}
-                  className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 font-semibold transition-colors ${
-                    sumoMode === 'opponent'
-                      ? 'bg-rose-600 text-white'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  <Swords className="h-3 w-3" aria-hidden="true" />
-                  <span>{isFr ? 'Adversaire' : 'Opponent'}</span>
-                </button>
-              </div>
-            )}
+            {modelControls}
           </div>
         </div>
       )}

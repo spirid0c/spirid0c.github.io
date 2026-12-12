@@ -5,12 +5,10 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Box,
   CheckCircle2,
-  ChevronDown,
-  Cpu,
+  ChevronLeft,
+  ChevronRight,
   FileText,
-  Image as ImageIcon,
   Maximize2,
   X,
 } from 'lucide-react';
@@ -39,25 +37,24 @@ export const CaseStudyPage: React.FC = () => {
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [readProgress, setReadProgress] = useState(0);
-  const [heroMode, setHeroMode] = useState<'3d' | 'photo'>('3d');
-  const [showHotspots, setShowHotspots] = useState<boolean>(true);
-  // Start closed so the 3D scene is 100% unobstructed on load; opens on arrow-number click or "Composants" button!
-  const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
+  // Starts in clean "Vue libre" (null) — selecting 1..N in the top pill flies to that part & opens its spec sheet.
   const [selectedHotspotId, setSelectedHotspotId] = useState<string | null>(null);
 
   useEffect(() => {
-    setHeroMode('3d');
-    setShowHotspots(true);
-    setDrawerOpen(false);
     setSelectedHotspotId(null);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [slug]);
 
-  const handleSelectHotspot = (id: string | null) => {
-    setSelectedHotspotId(id);
-    if (id !== null) {
-      setDrawerOpen(true);
-    }
+  const activeHotspotIdx = selectedHotspotId
+    ? hotspots.findIndex((h) => h.id === selectedHotspotId)
+    : -1;
+  const activeHotspot = activeHotspotIdx >= 0 ? hotspots[activeHotspotIdx] : null;
+
+  const stepHotspot = (delta: number) => {
+    if (hotspots.length === 0) return;
+    const base = activeHotspotIdx >= 0 ? activeHotspotIdx : 0;
+    const nextIdx = (base + delta + hotspots.length) % hotspots.length;
+    setSelectedHotspotId(hotspots[nextIdx].id);
   };
 
   useEffect(() => {
@@ -200,48 +197,48 @@ export const CaseStudyPage: React.FC = () => {
     <button
       type="button"
       onClick={scrollToStory}
-      className="inline-flex items-center gap-2 rounded-lg bg-paper/95 px-3.5 py-2 font-mono text-[11px] font-semibold text-ink shadow-lg backdrop-blur-md ring-1 ring-white/25 transition-all hover:bg-white hover:text-cobalt-700 active:scale-95"
+      className="inline-flex items-center gap-1.5 rounded-full bg-paper/95 px-3.5 py-1.5 font-mono text-[11px] font-semibold text-ink shadow-sm transition-all hover:bg-white hover:text-cobalt-700 active:scale-[0.98]"
     >
-      <ArrowDown className="h-3.5 w-3.5 animate-bounce text-cobalt-700" aria-hidden="true" />
-      <span>{isFr ? 'Lire l’histoire & photos' : 'Read Story & Photos'}</span>
+      <ArrowDown className="h-3.5 w-3.5 text-cobalt-700" aria-hidden="true" />
+      <span>{isFr ? 'Étude & photos' : 'Story & Photos'}</span>
     </button>
   );
+
+  const compactProjectLabel = t(project.shortTitle).split('(')[0].trim();
 
   return (
     <article className="pb-20">
       {/* =================================================================== */}
-      {/* FULL-SCREEN EDGE-TO-EDGE INTERACTIVE 3D STAGE (100% VIEWPORT)       */}
+      {/* FULL-SCREEN EDGE-TO-EDGE SHOWROOM-STYLE 3D STAGE (100% VIEWPORT)    */}
       {/* =================================================================== */}
       <section
         aria-label={isFr ? 'Simulation 3D interactive du projet' : 'Interactive 3D Project Stage'}
-        className="relative h-[calc(100vh-4rem)] min-h-[540px] w-full overflow-hidden border-b border-hairline bg-[#060910]"
+        className="relative h-[calc(100vh-4rem)] min-h-[560px] w-full overflow-hidden border-b border-hairline bg-[#060910]"
       >
-        {project.model3d && heroMode === '3d' ? (
+        {project.model3d ? (
           <Suspense
             fallback={
-              <div className="flex h-full w-full items-center justify-center bg-[#0B101B] font-mono text-xs text-sky-300">
+              <div className="flex h-full w-full items-center justify-center bg-[#060910] font-mono text-xs text-sky-300">
                 {isFr ? 'Chargement de la simulation 3D…' : 'Loading 3D engineering model…'}
               </div>
             }
           >
             <HardwareModel3D
               model={project.model3d}
+              showroomMode
               hotspots={hotspots}
               selectedHotspotId={selectedHotspotId}
-              onSelectHotspot={handleSelectHotspot}
-              showHotspots={showHotspots}
-              onToggleHotspots={() => setShowHotspots((v) => !v)}
-              centerTelemetry
+              onSelectHotspot={setSelectedHotspotId}
               bottomLeftSlot={scrollButtonSlot}
             />
           </Suspense>
         ) : (
-          <div className="relative flex h-full w-full items-center justify-center bg-[#0B101B]">
+          <div className="relative flex h-full w-full items-center justify-center bg-[#060910]">
             <button
               type="button"
               onClick={() => openImageInLightbox(project.coverImage)}
               className={`group relative flex h-full w-full items-center justify-center overflow-hidden ${
-                isDiagramHero ? 'bg-paper p-10' : 'bg-[#0B101B]'
+                isDiagramHero ? 'bg-paper p-10' : 'bg-[#060910]'
               }`}
             >
               <img
@@ -251,238 +248,204 @@ export const CaseStudyPage: React.FC = () => {
                   isDiagramHero ? 'object-contain' : 'h-full w-full object-contain'
                 }`}
               />
-              <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-md bg-ink/85 px-3 py-1.5 font-mono text-[11px] text-paper backdrop-blur-sm">
+              <span className="absolute bottom-5 right-5 inline-flex items-center gap-1.5 rounded-full bg-ink/85 px-3 py-1.5 font-mono text-[11px] text-paper backdrop-blur-md ring-1 ring-white/15">
                 <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t(UI_COPY.caseStudy.clickToExpand)}</span>
               </span>
             </button>
-            <div className="absolute bottom-4 left-4 z-20">{scrollButtonSlot}</div>
+            <div className="absolute bottom-5 left-1/2 z-20 -translate-x-1/2 rounded-full bg-ink/80 p-1.5 shadow-2xl backdrop-blur-xl ring-1 ring-white/15">
+              {scrollButtonSlot}
+            </div>
           </div>
         )}
 
-        {/* Top-Left Compact Frosted Project Overlay */}
-        <div className="pointer-events-auto absolute left-4 top-3 z-30 max-w-[62vw] rounded-lg bg-ink/75 px-3.5 py-2.5 backdrop-blur-md ring-1 ring-white/15 sm:max-w-md">
-          <div className="flex items-center gap-2 font-mono text-[10.5px] text-slate-300">
-            <Link
-              to="/projects"
-              className="inline-flex items-center gap-1 text-sky-300 transition-colors hover:text-white"
-            >
-              <ArrowLeft className="h-3 w-3" aria-hidden="true" />
-              <span>{isFr ? 'Projets' : 'Projects'}</span>
-            </Link>
-            <span className="text-white/25">/</span>
-            <span>
-              #{project.rank} · {project.year}
+        {/* Top-Left Minimal Return Pill (Matches Showroom DNA) */}
+        <div className="pointer-events-auto absolute left-3 top-4 z-30 sm:left-4">
+          <Link
+            to="/projects"
+            className="inline-flex h-9 items-center gap-2 rounded-xl bg-ink/75 px-3 font-mono text-[11px] text-slate-300 shadow-lg backdrop-blur-md ring-1 ring-white/15 transition-colors hover:bg-ink/90 hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+            <span className="font-semibold text-sky-300">{isFr ? 'Projets' : 'Projects'}</span>
+            <span className="text-white/25" aria-hidden="true">
+              ·
             </span>
-          </div>
-          <h1 className="mt-0.5 truncate font-display text-sm font-bold text-white sm:text-base">
-            {t(project.shortTitle)}
-          </h1>
+            <span className="tabular-nums text-slate-300">{project.rank}</span>
+            <span className="hidden max-w-[175px] truncate font-display text-xs font-semibold text-white xl:inline">
+              {compactProjectLabel}
+            </span>
+          </Link>
         </div>
 
-        {/* Top-Right Components Accordion Trigger + 3D | Real Photo Switch */}
-        {project.model3d && (
-          <div className="absolute right-3 top-3 z-30 flex items-center gap-2">
-            {heroMode === '3d' && hotspots.length > 0 && (
+        {/* Top-Center Floating Component Selector Pill (Zero Arrows on Model!) */}
+        {project.model3d && hotspots.length > 0 && (
+          <div className="pointer-events-none absolute inset-x-3 top-16 z-30 flex justify-center md:top-4">
+            <div
+              role="tablist"
+              aria-label={isFr ? 'Inspecteur des composants 3D' : '3D Component Inspector'}
+              className="pointer-events-auto inline-flex max-w-full items-center gap-1 rounded-xl bg-ink/75 p-1 shadow-xl backdrop-blur-md ring-1 ring-white/15"
+            >
               <button
                 type="button"
-                onClick={() => {
-                  if (drawerOpen) {
-                    setDrawerOpen(false);
-                  } else {
-                    setDrawerOpen(true);
-                    if (!selectedHotspotId && hotspots[0]) {
-                      setSelectedHotspotId(hotspots[0].id);
-                    }
-                  }
-                }}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-mono text-[10.5px] font-semibold backdrop-blur-md ring-1 transition-colors ${
-                  drawerOpen
-                    ? 'bg-cobalt-600 text-white ring-sky-300/60'
-                    : 'bg-ink/85 text-sky-200 ring-white/15 hover:bg-cobalt-600 hover:text-white'
+                role="tab"
+                aria-selected={selectedHotspotId === null}
+                onClick={() => setSelectedHotspotId(null)}
+                className={`shrink-0 rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-medium transition-all ${
+                  selectedHotspotId === null
+                    ? 'bg-cobalt-600 text-white shadow-sm'
+                    : 'text-slate-300 hover:bg-white/10 hover:text-white'
                 }`}
               >
-                <Cpu className="h-3 w-3" aria-hidden="true" />
-                <span>
-                  {isFr ? `Composants (${hotspots.length})` : `Parts (${hotspots.length})`}
-                </span>
+                {isFr ? 'Vue libre' : 'Free view'}
               </button>
-            )}
 
-            <div className="inline-flex items-center rounded-md bg-ink/85 p-0.5 font-mono text-[10.5px] backdrop-blur-md ring-1 ring-white/15">
-              <button
-                type="button"
-                onClick={() => setHeroMode('3d')}
-                className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-medium transition-colors ${
-                  heroMode === '3d'
-                    ? 'bg-cobalt-600 text-white'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                <Box className="h-3 w-3" aria-hidden="true" />
-                <span>3D</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setHeroMode('photo');
-                  setDrawerOpen(false);
-                  setSelectedHotspotId(null);
-                }}
-                className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-medium transition-colors ${
-                  heroMode === 'photo'
-                    ? 'bg-cobalt-600 text-white'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                <ImageIcon className="h-3 w-3" aria-hidden="true" />
-                <span>Photo</span>
-              </button>
+              <span className="mx-0.5 h-4 w-px shrink-0 bg-white/15" aria-hidden="true" />
+
+              {hotspots.map((hs) => {
+                const isSelected = selectedHotspotId === hs.id;
+                return (
+                  <button
+                    key={hs.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    aria-label={`${hs.code} · ${t(hs.name)}`}
+                    onClick={() => setSelectedHotspotId(isSelected ? null : hs.id)}
+                    className={`group relative flex h-7 min-w-[28px] shrink-0 items-center justify-center rounded-lg px-2 font-mono text-[11px] font-semibold transition-all ${
+                      isSelected
+                        ? 'bg-cobalt-600 text-white shadow-sm ring-1 ring-sky-300/60'
+                        : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    <span>{hs.code}</span>
+                    <span className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink/95 px-2.5 py-1 font-sans text-[11px] font-medium text-white opacity-0 shadow-xl ring-1 ring-white/15 transition-opacity group-hover:opacity-100 sm:block">
+                      {t(hs.name)}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
 
-        {/* Collapsible Accordion Component Inspector Drawer (opens on arrow number click or "Composants" button!) */}
-        {heroMode === '3d' && drawerOpen && hotspots.length > 0 && (
+        {/* Focused Single-Component Spec Card (Opens ONLY when a part 1..N is selected) */}
+        {project.model3d && activeHotspot && (
           <aside
-            aria-label={isFr ? 'Panneau déroulant des composants 3D' : '3D Component Accordion Inspector'}
-            className="absolute right-14 top-14 z-30 flex max-h-[calc(100%-8.5rem)] w-[calc(100vw-4.5rem)] max-w-[380px] flex-col overflow-hidden rounded-xl border border-hairline bg-paper/96 shadow-2xl backdrop-blur-md"
+            aria-label={isFr ? 'Fiche détaillée du composant 3D' : '3D Component Spec Sheet'}
+            className="absolute right-3 top-28 z-30 flex max-h-[calc(100%-11.5rem)] w-[calc(100vw-1.5rem)] max-w-[355px] flex-col overflow-hidden rounded-2xl border border-hairline bg-paper/95 shadow-2xl backdrop-blur-md sm:right-4 md:top-4 md:max-h-[calc(100%-6.5rem)]"
           >
-            {/* Sticky Drawer Header */}
+            {/* Compact Component Header with Prev / Next / Close */}
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-surface px-4 py-3">
-              <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-cobalt-700">
-                <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {isFr
-                    ? `Composants & Sous-systèmes (${hotspots.length})`
-                    : `Components & Subsystems (${hotspots.length})`}
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cobalt-600 font-mono text-[11px] font-bold text-white">
+                  {activeHotspot.code}
                 </span>
+                <div className="min-w-0">
+                  <div className="truncate font-display text-xs font-bold text-ink sm:text-[13px]">
+                    {t(activeHotspot.name)}
+                  </div>
+                  <div className="truncate font-mono text-[10px] text-muted">
+                    {activeHotspot.docTag} · {activeHotspot.partNumber}
+                  </div>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  setSelectedHotspotId(null);
-                }}
-                aria-label={isFr ? 'Fermer le panneau composants' : 'Close components drawer'}
-                className="rounded-md p-1 text-muted transition-colors hover:bg-subtle hover:text-ink"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
+
+              <div className="flex shrink-0 items-center gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => stepHotspot(-1)}
+                  aria-label={isFr ? 'Composant précédent' : 'Previous component'}
+                  className="rounded-md p-1 text-muted transition-colors hover:bg-subtle hover:text-ink"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepHotspot(1)}
+                  aria-label={isFr ? 'Composant suivant' : 'Next component'}
+                  className="rounded-md p-1 text-muted transition-colors hover:bg-subtle hover:text-ink"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedHotspotId(null)}
+                  aria-label={isFr ? 'Retour vue libre' : 'Return to free view'}
+                  className="ml-0.5 rounded-md p-1 text-muted transition-colors hover:bg-subtle hover:text-ink"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
-            {/* Collapsible Accordion List of All Project Components */}
-            <div className="divide-y divide-hairline overflow-y-auto">
-              {hotspots.map((hs) => {
-                const isExpanded = selectedHotspotId === hs.id;
-                return (
-                  <div key={hs.id} className={isExpanded ? 'bg-paper' : 'bg-surface/60'}>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedHotspotId(isExpanded ? null : hs.id)}
-                      className="flex w-full items-center justify-between gap-2.5 px-4 py-3 text-left transition-colors hover:bg-subtle/50"
-                    >
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <span
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold transition-colors ${
-                            isExpanded
-                              ? 'bg-cobalt-600 text-white'
-                              : 'border border-hairline bg-surface text-cobalt-700'
-                          }`}
-                        >
-                          {hs.code}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="truncate font-display text-xs font-bold text-ink sm:text-[13px]">
-                            {t(hs.name)}
-                          </div>
-                          <div className="truncate font-mono text-[10px] text-muted">
-                            {hs.docTag} · {hs.partNumber}
-                          </div>
-                        </div>
-                      </div>
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-muted transition-transform duration-200 ${
-                          isExpanded ? 'rotate-180 text-cobalt-700' : ''
-                        }`}
-                        aria-hidden="true"
-                      />
-                    </button>
+            {/* Scrollable Spec Body */}
+            <div className="space-y-3 overflow-y-auto p-4">
+              {/* Real Component Photo */}
+              <figure className="overflow-hidden rounded-lg border border-hairline bg-surface">
+                <button
+                  type="button"
+                  onClick={() => openImageInLightbox(activeHotspot.image)}
+                  className="group relative block h-36 w-full overflow-hidden bg-paper text-left"
+                >
+                  <img
+                    src={activeHotspot.image}
+                    alt={t(activeHotspot.imageCaption)}
+                    loading="lazy"
+                    className={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] ${
+                      activeHotspot.imageFit === 'contain' ? 'object-contain p-2' : 'object-cover'
+                    }`}
+                  />
+                  <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded bg-ink/80 px-2 py-0.5 font-mono text-[9.5px] text-paper opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                    <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
+                    <span>{isFr ? 'Agrandir' : 'Zoom'}</span>
+                  </span>
+                </button>
+                <figcaption className="border-t border-hairline bg-surface px-2.5 py-1.5 font-mono text-[10px] text-muted">
+                  {t(activeHotspot.imageCaption)}
+                </figcaption>
+              </figure>
 
-                    {/* Expanded Ergonomic Component Sheet: Real Photo + Specs + Datasheet */}
-                    {isExpanded && (
-                      <div className="space-y-3 px-4 pb-4 pt-1">
-                        {/* Real Component Photo (well-framed & clickable to zoom!) */}
-                        <figure className="overflow-hidden rounded-lg border border-hairline bg-surface">
-                          <button
-                            type="button"
-                            onClick={() => openImageInLightbox(hs.image)}
-                            className="group relative block h-36 w-full overflow-hidden bg-paper text-left"
-                          >
-                            <img
-                              src={hs.image}
-                              alt={t(hs.imageCaption)}
-                              loading="lazy"
-                              className={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] ${
-                                hs.imageFit === 'contain' ? 'object-contain p-2' : 'object-cover'
-                              }`}
-                            />
-                            <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded bg-ink/80 px-2 py-0.5 font-mono text-[9.5px] text-paper opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
-                              <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
-                              <span>{isFr ? 'Agrandir' : 'Zoom'}</span>
-                            </span>
-                          </button>
-                          <figcaption className="border-t border-hairline bg-surface px-2.5 py-1.5 font-mono text-[10px] text-muted">
-                            {t(hs.imageCaption)}
-                          </figcaption>
-                        </figure>
+              {/* Role Description */}
+              <p className="text-xs leading-relaxed text-muted">{t(activeHotspot.role)}</p>
 
-                        {/* Role Description */}
-                        <p className="text-xs leading-relaxed text-muted">{t(hs.role)}</p>
-
-                        {/* Verified Quantitative Specs from CDC / DDC / DDF / DDV */}
-                        <dl className="divide-y divide-hairline rounded-lg border border-hairline bg-surface">
-                          {hs.specs.map((sp, i) => (
-                            <div
-                              key={i}
-                              className="flex items-baseline justify-between gap-2 px-3 py-1.5 text-xs"
-                            >
-                              <dt className="font-mono text-[10px] text-muted">{t(sp.label)}</dt>
-                              <dd className="text-right font-mono text-[10.5px] font-semibold text-ink">
-                                {sp.value}
-                              </dd>
-                            </div>
-                          ))}
-                        </dl>
-
-                        {/* Engineering Rationale */}
-                        <div className="rounded-lg border-l-2 border-signal-700 bg-surface px-3 py-2">
-                          <div className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-signal-700">
-                            {isFr ? 'Arbitrage d’ingénierie' : 'Engineering Rationale'}
-                          </div>
-                          <p className="mt-1 text-xs leading-relaxed text-ink/90">
-                            {t(hs.decision)}
-                          </p>
-                        </div>
-
-                        {/* Official Manufacturer / Datasheet Link */}
-                        <a
-                          href={hs.datasheetUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex w-full items-center justify-between rounded-lg border border-hairline bg-surface px-3 py-2 font-mono text-[11px] font-semibold text-ink transition-colors hover:border-cobalt-600 hover:text-cobalt-700"
-                        >
-                          <span className="inline-flex items-center gap-1.5">
-                            <FileText className="h-3.5 w-3.5 text-cobalt-700" aria-hidden="true" />
-                            <span>{t(hs.datasheetLabel)}</span>
-                          </span>
-                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </a>
-                      </div>
-                    )}
+              {/* Verified Quantitative Specs */}
+              <dl className="divide-y divide-hairline rounded-lg border border-hairline bg-surface">
+                {activeHotspot.specs.map((sp, i) => (
+                  <div
+                    key={i}
+                    className="flex items-baseline justify-between gap-2 px-3 py-1.5 text-xs"
+                  >
+                    <dt className="font-mono text-[10px] text-muted">{t(sp.label)}</dt>
+                    <dd className="text-right font-mono text-[10.5px] font-semibold text-ink">
+                      {sp.value}
+                    </dd>
                   </div>
-                );
-              })}
+                ))}
+              </dl>
+
+              {/* Engineering Rationale */}
+              <div className="rounded-lg border-l-2 border-signal-700 bg-surface px-3 py-2">
+                <div className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-signal-700">
+                  {isFr ? 'Arbitrage d’ingénierie' : 'Engineering Rationale'}
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-ink/90">
+                  {t(activeHotspot.decision)}
+                </p>
+              </div>
+
+              {/* Official Manufacturer / Datasheet Link */}
+              <a
+                href={activeHotspot.datasheetUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex w-full items-center justify-between rounded-lg border border-hairline bg-surface px-3 py-2 font-mono text-[11px] font-semibold text-ink transition-colors hover:border-cobalt-600 hover:text-cobalt-700"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <FileText className="h-3.5 w-3.5 text-cobalt-700" aria-hidden="true" />
+                  <span>{t(activeHotspot.datasheetLabel)}</span>
+                </span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
             </div>
           </aside>
         )}
