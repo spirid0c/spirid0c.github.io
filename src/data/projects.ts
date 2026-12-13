@@ -152,8 +152,8 @@ export const CASE_STUDIES: CaseStudy[] = [
         },
       ],
       roleIntro: {
-        en: 'Working in full autonomy under Hyunjung Kim and Prof. Miles Pennington (with CAD support from Federico Trucchia and scientific review from Prof. Kei Yoshimura’s lab), I owned the full software, embedded electronics, CAD fabrication, and VINCI exhibition adaptation pipeline.',
-        fr: "En autonomie complète sous la direction d'Hyunjung Kim et du Prof. Miles Pennington (avec l'appui mécanique de Federico Trucchia et les retours scientifiques du Yoshimura Lab), j'ai pris en charge l'intégralité du logiciel 3D, de l'électronique embarquée, de la CAO laser et de la déclinaison pour Hangzhou.",
+        en: 'Working in full autonomy under my internship supervisor Hyunjung Kim at the DLX Design Lab (with CAD support from Federico Trucchia and scientific review from Prof. Kei Yoshimura’s lab), I owned the full software, embedded electronics, CAD fabrication, and VINCI exhibition adaptation pipeline.',
+        fr: "En autonomie complète sous la supervision de ma maître de stage Hyunjung Kim au DLX Design Lab (avec l'appui mécanique de Federico Trucchia et les retours scientifiques du Yoshimura Lab), j'ai pris en charge l'intégralité du logiciel 3D, de l'électronique embarquée, de la CAO laser et de la déclinaison pour Hangzhou.",
       },
       decisions: [
         {
@@ -212,11 +212,11 @@ export const CASE_STUDIES: CaseStudy[] = [
     },
     quote: {
       text: 'He not only created a project website (https://oc-1.vercel.app/) but also developed a physical control interface and its housing, which was a new challenge for him. He then successfully demonstrated his work at the Komaba Open Campus... His contributions and overall work ethic consistently exceeded the typical expectations for an intern student.',
-      author: 'Prof. Miles Pennington',
-      avatar: '/images/miles-pennington.webp',
+      author: 'Hyunjung Kim',
+      avatar: '/images/hyunjung-kim.jpg',
       affiliation: {
-        en: 'Hosting Faculty & Co-Director, DLX Design Lab — Institute of Industrial Science, The University of Tokyo',
-        fr: "Professeur encadrant & Co-directeur, DLX Design Lab — Institute of Industrial Science, Université de Tokyo",
+        en: 'Internship Supervisor, DLX Design Lab — Institute of Industrial Science, The University of Tokyo (countersigned by Prof. Miles Pennington, Co-Director)',
+        fr: "Maître de stage, DLX Design Lab — Institute of Industrial Science, Université de Tokyo (contresigné par le Prof. Miles Pennington, Co-directeur)",
       },
     },
     gallery: [
@@ -396,8 +396,8 @@ export const CASE_STUDIES: CaseStudy[] = [
           fr: "Les mandataires immobiliers consacrent quotidiennement jusqu'à deux heures à scruter manuellement les annonces particuliers sur LeBonCoin, écarter les vendeurs professionnels ou réfractaires au démarchage, envoyer des messages et assurer les relances. Malgré l'enjeu financier direct de la prise de mandat, la majorité des professionnels travaillaient encore à la main.",
         },
         {
-          en: 'Partnering with an experienced real estate agent to ground every feature in field reality, I co-founded the micro-enterprise Solvia to build and commercialize Prospect’iA: a compliant, end-to-end B2B SaaS automating listing discovery, human-style multi-channel outreach, structured follow-ups, and AI lead qualification.',
-          fr: "En m'associant avec un agent immobilier expérimenté pour ancrer chaque fonctionnalité dans les besoins terrain, j'ai co-fondé la micro-entreprise Solvia afin de concevoir et commercialiser Prospect'iA : une plateforme SaaS B2B conforme automatisant la veille d'annonces, la prise de contact multicanale, les relances séquencées et la qualification des prospects par IA.",
+          en: 'Building on the commercial discovery and client-delivery instincts forged during my first-year freelance studio (H&L Web Design), I partnered with an experienced real estate agent to ground every feature in field reality and co-founded the micro-enterprise Solvia to build and commercialize Prospect’iA: a compliant, end-to-end B2B SaaS automating listing discovery, human-style multi-channel outreach, structured follow-ups, and AI lead qualification.',
+          fr: "Dans la continuité directe de ma première expérience commerciale en 1re année de BUT (H&L Web Design), je me suis associé avec un agent immobilier expérimenté pour ancrer chaque fonctionnalité dans les besoins terrain et co-fonder Solvia afin de concevoir et commercialiser Prospect'iA : une plateforme SaaS B2B conforme automatisant la veille d'annonces, la prise de contact multicanale, les relances séquencées et la qualification des prospects par IA.",
         },
       ],
       systemArchitecture: [
@@ -1431,8 +1431,8 @@ export const CASE_STUDIES: CaseStudy[] = [
       fr: "Double cursus DU Robotique & mécatronique GEII : robot Mini-Sumo autonome de 335,6 g (PCB + CAO 3D), navigation labyrinthe Raspberry Pi/LIDAR et cinématique industrielle 6 axes sous RoboDK.",
     },
     cardSummary: {
-      en: 'Combined embedded mechatronics and autonomous control across four hardware/simulation platforms: competition Mini-Sumo (custom PCB, ATmega328P, Sharp IR, 335.59 g), LIDAR maze solver, RoboDK 6-axis/Dobot Magician kinematics, and 5-DOF robotic hand.',
-      fr: 'Synthèse mécatronique et robotique autonome sur quatre plateformes : Mini-Sumo de compétition (PCB sur mesure, ATmega328P, Sharp IR, 335,59 g), robot labyrinthe LIDAR, cinématique 6 axes RoboDK / Dobot Magician et main 5 DOF.',
+      en: 'Combined embedded mechatronics and autonomous control across three hardware/simulation platforms: competition Mini-Sumo (custom PCB, ATmega328P, Sharp IR, 335.59 g), LIDAR maze solver, and RoboDK 6-axis/Dobot Magician kinematics.',
+      fr: 'Synthèse mécatronique et robotique autonome sur trois plateformes : Mini-Sumo de compétition (PCB sur mesure, ATmega328P, Sharp IR, 335,59 g), robot labyrinthe LIDAR et cinématique 6 axes RoboDK / Dobot Magician.',
     },
     organization: {
       en: 'University of Bordeaux — DU Robotique & IUT GEII',
@@ -1466,7 +1466,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     ],
     metrics: [
       { value: '335.59 g', label: { en: 'Weighed Mini-Sumo Mass', fr: 'Masse Mesurée Mini-Sumo' } },
-      { value: '4 Robots', label: { en: 'Sumo · Maze · 6-Axis · Hand', fr: 'Sumo · Labyrinthe · 6 Axes · Main' } },
+      { value: '3 Platforms', label: { en: 'Sumo · Maze · 6-Axis Arm', fr: 'Sumo · Labyrinthe · 6 Axes' } },
       { value: '2 Years', label: { en: 'Parallel DU Robotics', fr: 'Double Cursus DU Robotique' } },
       { value: 'DDC–DDV', label: { en: 'Full Hardware Lifecycle', fr: 'Cycle Complet DDC–DDV' } },
     ],
@@ -1629,6 +1629,373 @@ export const CASE_STUDIES: CaseStudy[] = [
           fr: 'Assemblage CAO 3D validant l’empilement du PCB, le passage des roues et la géométrie de la lame avant impression 3D.',
         },
         aspect: 'landscape',
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 08. 5-DOF TENDON-DRIVEN ROBOTIC HAND (DU ROBOTIQUE × DU TSS HACKATHON)
+  // =========================================================================
+  {
+    slug: 'robotic-hand-5dof',
+    rank: '08',
+    category: 'rf-robotics',
+    secondaryCategories: ['systems-hardware', 'interactive-research'],
+    categoryLabel: {
+      en: 'Biomechatronics · Teleoperation',
+      fr: 'Biomécatronique · Téléopération',
+    },
+    year: '2024',
+    status: {
+      en: 'Completed & Live-Demoed (Hackathon)',
+      fr: 'Réalisé & Validé en Direct (Hackathon)',
+    },
+    title: {
+      en: '5-DOF Tendon-Driven Robotic Hand — Real-Time Flex-Glove Teleoperation',
+      fr: 'Main Robotisée 5 DOF à Tendons — Téléopération Temps Réel par Gant Flex',
+    },
+    shortTitle: {
+      en: '5-DOF Robotic Hand (DU Robotique × DU TSS)',
+      fr: 'Main Robotisée 5 DOF (DU Robotique × DU TSS)',
+    },
+    subtitle: {
+      en: '3D-printed tendon-actuated prosthetic hand mirroring human gestures in real time via an instrumented flex-sensor glove, co-engineered with Health Technology (DU TSS) students during an intensive Hackathon.',
+      fr: "Main robotisée biomécanique imprimée en 3D et actionnée par tendons reproduisant en temps réel les gestes d'un gant à capteurs de flexion, co-conçue avec le DU TSS (Santé) lors d'un Hackathon intensif.",
+    },
+    cardSummary: {
+      en: 'Designed and 3D-printed a 5-DOF tendon-driven articulated hand actuated by five wrist-mounted servomotors. Partnered with DU TSS health-tech students in a Master/Slave cyber-physical architecture and integrated real-time glove-to-servo mapping during an intensive Hackathon.',
+      fr: "Modélisation et impression 3D d'une main articulée 5 DOF actionnée par tendons et 5 servomoteurs. Co-conception en architecture cyber-physique Maître/Esclave avec les étudiants du DU TSS (Santé) et intégration temps réel lors d'un Hackathon intensif.",
+    },
+    organization: {
+      en: 'University of Bordeaux — DU Robotique × DU TSS (Health Tech)',
+      fr: 'Université de Bordeaux — DU Robotique × DU TSS (Technologie & Santé)',
+    },
+    logos: [ORG_LOGOS.ubordeaux],
+    location: { en: 'Bordeaux, France', fr: 'Bordeaux, France' },
+    role: {
+      en: 'Mechatronics, Embedded Reception & Servo-Mapping Engineer',
+      fr: 'Ingénieur Mécatronique, Réception Embarquée & Mapping Servomoteurs',
+    },
+    duration: { en: 'Sep – Dec 2024 (S1 + Integration Hackathon)', fr: 'Sept. – Déc. 2024 (S1 + Hackathon d’intégration)' },
+    coverImage: '/images/robotic-hand-demo.jpg',
+    coverAlt: {
+      en: '3D-printed 5-DOF robotic hand mirroring the real-time flexion of a white flex-sensor teleoperation glove on the university lab bench',
+      fr: "Main robotisée 5 DOF imprimée 3D reproduisant en temps réel la flexion d'un gant blanc à capteurs de flexion sur le banc universitaire",
+    },
+    stack: [
+      '5-DOF 3D Printed Anatomy',
+      'Tendon-Driven Mechanics',
+      '5× PWM Servomotors',
+      'Flex Sensors (Master Glove)',
+      'Embedded C / Signal Mapping',
+      'Master / Slave Integration',
+    ],
+    cardHighlights: [
+      { en: '5 DOF · Real-Time Glove Teleoperation', fr: '5 DOF · Téléopération Gant Temps Réel' },
+      { en: 'Interdisciplinary DU Robotique × DU TSS', fr: 'Co-conception DU Robotique × DU TSS' },
+      { en: 'Live Hackathon System Convergence', fr: 'Intégration Système en Direct (Hackathon)' },
+    ],
+    metrics: [
+      { value: '5 DOF', label: { en: 'Independent Articulated Digits', fr: 'Doigts Articulés Indépendants' } },
+      { value: 'Real-Time', label: { en: 'Glove-to-Hand Mirroring', fr: 'Imitation Gant → Main' } },
+      { value: 'DU × TSS', label: { en: 'Interdisciplinary Co-Design', fr: 'Co-conception Santé × Robotique' } },
+      { value: 'Hackathon', label: { en: 'Full Live Integration', fr: 'Intégration Complète en Direct' } },
+    ],
+    model3d: 'hand',
+    mscTracks: ['sdm', 'tmi'],
+    mscFitTag: {
+      sdm: { en: 'SDM FIT · Biomechatronics & Master/Slave', fr: 'AXE SDM · Biomécatronique & Maître/Esclave' },
+      tmi: { en: 'TMI/EIT FIT · Health-Tech Co-Design', fr: 'AXE TMI/EIT · Co-conception Santé-Tech' },
+    },
+    sections: {
+      contextAndProblem: [
+        {
+          en: 'As the foundational project of my University Diploma (DU) in Robotics at the University of Bordeaux, our goal was to build a complete cyber-physical teleoperation system capable of controlling a 3D-printed robotic hand remotely so it mirrors human finger movements in real time.',
+          fr: "Premier projet fondateur de mon Diplôme Universitaire (DU) en Robotique à l'Université de Bordeaux, l'objectif était de concevoir un système cyber-physique complet capable de piloter une main robotisée à distance afin qu'elle reproduise les mouvements humains en temps réel.",
+        },
+        {
+          en: 'Rather than working in a silo, we partnered with students from the DU TSS (Technologie au Service de la Santé — Health Technology). The challenge was both biomechatronic and organizational: fabricating an articulated 5-DOF mechanical hand from scratch while defining a clean hardware/software interface with a separate partner team building the instrumented flex-sensor glove.',
+          fr: "Ce projet a pris toute sa dimension grâce à une collaboration directe avec les étudiants du DU TSS (Technologie au Service de la Santé). Le défi était à la fois biomécatronique et organisationnel : fabriquer de zéro une main articulée 5 DOF tout en définissant une interface matériel/logiciel fiable avec une équipe partenaire dédiée au gant instrumenté.",
+        },
+      ],
+      systemArchitecture: [
+        {
+          en: 'The system follows a decoupled Master / Slave cyber-physical architecture. On the Master side (owned by the DU TSS team), five resistive flex sensors sewn onto an ergonomic white glove convert finger bending into continuous analog voltages transcribed into structured data streams.',
+          fr: "Le système repose sur une architecture cyber-physique Maître / Esclave découplée. Côté Maître (équipe DU TSS), cinq capteurs de flexion résistifs montés sur un gant ergonomique traduisent la courbure de chaque doigt en signaux analogiques transcrits en flux de données continu.",
+        },
+        {
+          en: 'On the Slave side (owned by our DU Robotics team), every anatomical element—phalanges, palm, and pin joints—was 3D-modeled, printed piece by piece, and rigged with tensioned cable tendons routed to five wrist-mounted PWM servomotors. Our embedded C firmware receives the incoming glove frames, normalizes each channel, and runs real-time angle-mapping algorithms to drive all five servos smoothly without mechanical binding.',
+          fr: "Côté Esclave (notre équipe DU Robotique), chaque élément anatomique — phalanges, paume et articulations — a été modélisé, imprimé en 3D pièce par pièce et assemblé avec des fils tendus jouant le rôle de tendons reliés à cinq servomoteurs PWM au poignet. Notre firmware C embarqué réceptionne les trames du gant, normalise chaque canal et exécute un mapping d'angles temps réel pour piloter les cinq doigts avec fluidité.",
+        },
+      ],
+      architecturePillars: [
+        {
+          layer: { en: '3D-Printed Anatomy & Tendons', fr: 'Anatomie Imprimée 3D & Tendons' },
+          detail: {
+            en: 'Piece-by-piece FDM-printed palm and jointed phalanges actuated via pre-tensioned filament tendons for five independent degrees of freedom (5 DOF).',
+            fr: 'Paume et phalanges articulées imprimées en 3D pièce par pièce, actionnées par tendons tendus offrant 5 degrés de liberté indépendants (5 DOF).',
+          },
+        },
+        {
+          layer: { en: 'Embedded Reception & Angle Mapping', fr: 'Réception Embarquée & Mapping d’Angles' },
+          detail: {
+            en: 'Embedded C reception firmware parsing continuous DU TSS flex-sensor telemetry and mapping raw readings into bounded, smooth PWM servo angles.',
+            fr: 'Code embarqué C assurant la réception continue des données capteurs DU TSS et leur conversion calibrée en consignes d’angles PWM fluides.',
+          },
+        },
+        {
+          layer: { en: 'Interdisciplinary System Integration', fr: 'Intégration Interdisciplinaire (Hackathon)' },
+          detail: {
+            en: 'Live end-to-end convergence between DU Robotique (actuated hand) and DU TSS (health-tech flex glove), debugging communication and calibration under Hackathon time pressure.',
+            fr: 'Mise en commun sous pression entre DU Robotique (main) et DU TSS (gant santé) lors du Hackathon final : débogage de la liaison, calibration et démonstration en direct.',
+          },
+        },
+      ],
+      roleIntro: {
+        en: 'While the DU TSS students focused on glove ergonomics, flex-sensor integration, and signal transcription, my DU Robotics team owned the 3D-printed tendon hand, the embedded data-reception code, the servo angle-mapping algorithms, and final system integration during the Hackathon.',
+        fr: "Tandis que l'équipe DU TSS concevait l'ergonomie du gant, les capteurs de flexion et la transcription des signaux, notre équipe DU Robotique a pris en charge la fabrication de la main à tendons, le code embarqué de réception, les algorithmes de mapping servomoteurs et l'intégration finale au Hackathon.",
+      },
+      decisions: [
+        {
+          title: { en: 'Wrist-Mounted Tendon Actuation Over In-Finger Motors', fr: 'Actionnement par tendons au poignet plutôt que moteurs dans les doigts' },
+          tradeoff: {
+            en: 'Placing actuators inside each joint makes a desktop 3D-printed prosthetic bulky, heavy, and fragile.',
+            fr: 'Loger des actionneurs dans chaque phalange alourdit et fragilise une main imprimée en 3D.',
+          },
+          outcome: {
+            en: 'Routing tensioned tendons from five wrist-mounted servomotors kept all five fingers slim, lightweight, and mechanically responsive.',
+            fr: 'Le renvoi par tendons depuis 5 servomoteurs logés dans le poignet a conservé des doigts fins, légers et réactifs.',
+          },
+        },
+        {
+          title: { en: 'Clean Master/Slave Interface Split Across Two Programs', fr: 'Séparation claire de l’interface Maître/Esclave entre deux formations' },
+          tradeoff: {
+            en: 'Integrating hardware built by two separate student teams (DU TSS and DU Robotique) during a short Hackathon risks mismatched scales, noise, and protocol bugs.',
+            fr: 'Fusionner le travail de deux équipes issues de cursus distincts (DU TSS et DU Robotique) sur un Hackathon court expose aux décalages de calibration et bugs de communication.',
+          },
+          outcome: {
+            en: 'Encapsulated servo clamping and linear angle mapping inside our receiver firmware, allowing rapid live tuning until the hand mirrored operator gestures smoothly in real time.',
+            fr: 'Encapsulation du mapping et des butées servomoteurs dans notre firmware de réception, permettant un réglage rapide en direct jusqu’à une imitation fluide en temps réel.',
+          },
+        },
+      ],
+      resultsAndImpact: [
+        {
+          en: 'Achieved live, fluid real-time mirroring of human hand gestures during the closing Hackathon demonstration—validating the full sensor-to-tendon cyber-physical loop on the first try.',
+          fr: "Réussite de la démonstration en direct lors du Hackathon final : la main robotisée a reproduit en temps réel les ouvertures et fermetures du gant, validant toute la boucle cyber-physique.",
+        },
+        {
+          en: 'Gained concrete experience in interdisciplinary MedTech / Robotics systems integration, coordinating interfaces and troubleshooting under live deadline pressure with Health Technology peers.',
+          fr: "Première expérience concrète d'intégration système interdisciplinaire Santé / Robotique, en coordonnant les interfaces et le débogage sous contrainte de temps avec le DU TSS.",
+        },
+      ],
+      transferableMscSkills: [
+        { en: 'Cross-disciplinary system interface ownership between engineering and health-technology stakeholders (SDM / TMI).', fr: 'Gestion d’interface système interdisciplinaire entre ingénierie robotique et acteurs santé (SDM / TMI).' },
+        { en: 'Rapid cyber-physical integration, calibration, and real-time debugging under Hackathon constraints (IEM / EIT).', fr: 'Intégration cyber-physique rapide, calibration et débogage temps réel sous contrainte de délai (IEM / EIT).' },
+      ],
+    },
+    gallery: [
+      {
+        type: 'video',
+        src: '/videos/main-robot.mp4',
+        storySection: '04',
+        alt: {
+          en: 'Live demonstration video of the 5-DOF robotic hand mirroring the white flex-sensor glove in real time',
+          fr: 'Vidéo de démonstration en direct de la main robotisée 5 DOF imitant le gant à capteurs de flexion en temps réel',
+        },
+        caption: {
+          en: 'Live Hackathon integration test: the 3D-printed 5-DOF robotic hand opens and closes in real time mirroring the DU TSS flex-sensor glove.',
+          fr: 'Essai en direct lors du Hackathon : la main robotisée 5 DOF imprimée en 3D s’ouvre et se ferme en temps réel en imitant le gant à capteurs de flexion du DU TSS.',
+        },
+        aspect: 'portrait',
+      },
+      {
+        type: 'image',
+        src: '/images/robotic-hand-demo.jpg',
+        storySection: '02',
+        alt: {
+          en: 'Full tabletop view of the 5-DOF tendon-driven hand, wrist servo bay, and white flex-sensor master glove',
+          fr: 'Vue complète sur banc de la main 5 DOF à tendons, du bloc servomoteurs au poignet et du gant maître blanc à capteurs de flexion',
+        },
+        caption: {
+          en: 'Complete Master / Slave cyber-physical bench: 3D-printed articulated hand with wrist-mounted servo bank on the left, instrumented DU TSS flex glove on the right.',
+          fr: 'Banc cyber-physique Maître / Esclave complet : main articulée 3D avec banc servomoteurs à gauche, gant instrumenté DU TSS à droite.',
+        },
+        aspect: 'portrait',
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 09. H&L WEB DESIGN — INDEPENDENT WEB STUDIO (WORDPRESS & WEBFLOW, NO AI)
+  // =========================================================================
+  {
+    slug: 'hl-web-design',
+    rank: '09',
+    category: 'product-venture',
+    secondaryCategories: ['interactive-research'],
+    categoryLabel: {
+      en: 'Product & Venture · Web Studio',
+      fr: 'Produit & Venture · Studio Web',
+    },
+    year: '2024–2025',
+    status: {
+      en: 'Completed First Venture (Led to Prospect’iA)',
+      fr: 'Première Initiative Commerciale (Prélude à Prospect’iA)',
+    },
+    title: {
+      en: 'H&L Web Design — Hand-Crafted WordPress & Webflow Client Studio',
+      fr: 'H&L Web Design — Création & Vente de Sites Sur Mesure (WordPress & Webflow)',
+    },
+    shortTitle: {
+      en: 'H&L Web Design (Client Web Studio)',
+      fr: 'H&L Web Design (Studio Web Clients)',
+    },
+    subtitle: {
+      en: 'First entrepreneurial venture launched during Year 1 of BUT GEII: independently prospecting local SMBs and building custom WordPress & Webflow websites manually—before AI website generators—for several paying clients.',
+      fr: "Première initiative entrepreneuriale lancée dès la 1re année de BUT GEII : prospection de PME/indépendants locaux et création manuelle sur mesure de sites WordPress et Webflow (sans IA à l'époque) pour plusieurs clients payants.",
+    },
+    cardSummary: {
+      en: 'Independently ran H&L Web Design alongside first-year engineering studies: handled direct B2B outreach, client scoping, manual WordPress/Webflow design & integration (zero AI tools), responsive QA, and live production delivery for several paying local clients.',
+      fr: "Pilotage en autonomie de H&L Web Design en parallèle de la 1re année de BUT : prospection B2B, cadrage client, design et intégration manuelle WordPress/Webflow (sans IA), responsive et mise en ligne pour plusieurs clients payants locaux.",
+    },
+    organization: {
+      en: 'H&L Web Design (Independent Activity)',
+      fr: 'H&L Web Design (Activité Indépendante)',
+    },
+    location: { en: 'Bordeaux, France', fr: 'Bordeaux, France' },
+    role: {
+      en: 'Founder — Solo Sales, Web Design, Integration & Client Delivery',
+      fr: 'Fondateur — Prospection, Design Web, Intégration & Livraison Client',
+    },
+    duration: { en: '2024 – 2025 (Year 1 of BUT GEII)', fr: '2024 – 2025 (1re année de BUT GEII)' },
+    coverImage: '/images/hl-web-design-studio.svg',
+    coverAlt: {
+      en: 'H&L Web Design end-to-end client delivery architecture from B2B outreach to manual WordPress/Webflow production launch',
+      fr: 'Architecture de livraison client H&L Web Design, de la prospection B2B à la mise en ligne manuelle WordPress/Webflow',
+    },
+    stack: [
+      'WordPress',
+      'Webflow',
+      'Responsive UI / CSS Grid',
+      'On-Page SEO & Performance',
+      'DNS / Hosting & SSL',
+      'B2B Prospecting & Scoping',
+    ],
+    cardHighlights: [
+      { en: 'Several Paying Local SMB & Shop Clients', fr: 'Plusieurs Clients Payants (PME & Indépendants)' },
+      { en: '100% Manual WordPress & Webflow (Zero AI)', fr: '100 % Manuel WordPress & Webflow (Sans IA)' },
+      { en: 'Springboard to Prospect’iA B2B SaaS', fr: 'Tremplin Direct vers le SaaS Prospect’iA' },
+    ],
+    metrics: [
+      { value: 'Year 1', label: { en: 'Launched in BUT GEII S1', fr: 'Lancé dès la 1re Année BUT' } },
+      { value: 'Zero AI', label: { en: '100% Hand-Crafted Sites', fr: 'Sites 100 % Conçus à la Main' } },
+      { value: 'WP / WF', label: { en: 'WordPress & Webflow Stack', fr: 'Stack WordPress & Webflow' } },
+      { value: 'B2B Paid', label: { en: 'Several Paying SMB Clients', fr: 'Plusieurs Clients Payants' } },
+    ],
+    model3d: 'hlweb',
+    mscTracks: ['tmi', 'iem'],
+    mscFitTag: {
+      tmi: { en: 'TMI/EIT FIT · First Paying B2B Clients', fr: 'AXE TMI/EIT · Premiers Clients Payants B2B' },
+      iem: { en: 'IEM FIT · Client Scoping & Delivery', fr: 'AXE IEM · Cadrage Besoin & Livraison' },
+    },
+    sections: {
+      contextAndProblem: [
+        {
+          en: 'During my very first year of BUT GEII (2024–2025), I noticed that many local small businesses, shops, and independent professionals around Bordeaux either lacked an online presence or relied on outdated websites that hurt their credibility on mobile devices.',
+          fr: "Dès ma première année de BUT GEII (2024–2025), j'ai constaté que de nombreux commerces, PME et indépendants locaux manquaient d'une présence en ligne professionnelle ou disposaient de sites vieillissants mal adaptés au mobile.",
+        },
+        {
+          en: 'Operating primarily solo under the name H&L Web Design, I turned this gap into my first hands-on commercial venture—prospecting clients directly, scoping their business needs, and manually crafting and selling turnkey websites using WordPress and Webflow at a time before AI website generators existed.',
+          fr: "En portant l'activité principalement seul sous le nom H&L Web Design, j'ai transformé ce besoin en ma première expérience commerciale concrète : démarcher directement les clients, cadrer leurs objectifs et concevoir à la main des sites clés en main sur WordPress et Webflow — sans générateurs IA à l'époque.",
+        },
+      ],
+      systemArchitecture: [
+        {
+          en: 'Because every project was delivered solo alongside full-time engineering coursework, I structured a repeatable 4-stage delivery pipeline: commercial discovery and clear scope definition, manual UI and responsive layout construction in Webflow or WordPress, technical hardening (mobile breakpoints, on-page SEO fundamentals, speed optimization), and turnkey production handover (domain/DNS configuration, SSL, hosting, and short client CMS training).',
+          fr: "Pour assurer une qualité constante en parallèle des cours d'ingénierie, j'ai structuré un processus répétable en 4 étapes : découverte commerciale et cahier des charges clair, design et intégration manuelle sur Webflow ou WordPress, optimisation technique (responsive multi-écrans, bases SEO et rapidité), puis mise en production complète (nom de domaine/DNS, SSL, hébergement et prise en main client).",
+        },
+      ],
+      architecturePillars: [
+        {
+          layer: { en: 'B2B Discovery & Commercial Scoping', fr: 'Prospection B2B & Cadrage Besoin' },
+          detail: {
+            en: 'Direct outreach to local SMBs, independents, and shops; translating business goals into concrete page structures, quotes, and realistic delivery schedules.',
+            fr: 'Démarchage direct de PME, indépendants et commerces locaux ; traduction des enjeux métier en arborescence, devis clair et planning de livraison.',
+          },
+        },
+        {
+          layer: { en: 'Manual Webflow & WordPress Engineering', fr: 'Intégration Manuelle Webflow & WordPress' },
+          detail: {
+            en: 'Hand-built responsive layouts, clean typography, reusable CMS collections, and custom styling—built completely manually without AI code generation.',
+            fr: 'Grilles responsive construites à la main, hiérarchie visuelle soignée, collections CMS réutilisables et intégration sans outil IA.',
+          },
+        },
+        {
+          layer: { en: 'Production Launch & Client Autonomy', fr: 'Mise en Ligne & Autonomie Client' },
+          detail: {
+            en: 'Full deployment (DNS, HTTPS/SSL, contact forms, basic SEO) paired with simple handover guidance so clients could edit day-to-day content independently.',
+            fr: 'Déploiement complet (DNS, HTTPS/SSL, formulaires, SEO de base) accompagné d’une passation simple permettant au client de gérer son contenu.',
+          },
+        },
+      ],
+      roleIntro: {
+        en: 'I ran H&L Web Design primarily on my own—owning every step from cold outreach and client meetings to manual WordPress/Webflow implementation, revisions, and production launch.',
+        fr: "J'ai porté H&L Web Design principalement seul, en prenant en charge toute la chaîne : prospection, rendez-vous clients, réalisation manuelle WordPress/Webflow, itérations et mise en ligne finale.",
+      },
+      decisions: [
+        {
+          title: { en: 'Selecting Webflow vs. WordPress Based on Client Autonomy', fr: 'Arbitrage Webflow vs WordPress selon l’autonomie client' },
+          tradeoff: {
+            en: 'Forcing every small business onto a single stack either limited custom design polish or made post-delivery edits intimidating for non-technical owners.',
+            fr: 'Imposer un outil unique à tous les clients limitait soit la liberté graphique, soit la facilité de mise à jour par des gérants non techniques.',
+          },
+          outcome: {
+            en: 'Matched the platform to each client’s needs—Webflow for high-craft custom layouts and WordPress for familiar back-office editing—improving client satisfaction and handover speed.',
+            fr: 'Adaptation de la stack à chaque client (Webflow pour le sur-mesure visuel, WordPress pour la familiarité d’administration), fluidifiant chaque livraison.',
+          },
+        },
+        {
+          title: { en: 'Transitioning from Service Freelancing to Scalable SaaS (Prospect’iA)', fr: 'Passage du service sur mesure au produit SaaS scalable (Prospect’iA)' },
+          tradeoff: {
+            en: 'Selling custom websites one by one builds strong sales and UX skills, but revenue scales linearly with personal hours—hard to sustain alongside intensive robotics and GEII studies.',
+            fr: 'Vendre des sites sur mesure un par un forme excellemment à la vente et à l’UX, mais le temps investi reste proportionnel à chaque client.',
+          },
+          outcome: {
+            en: 'Leveraged the B2B prospecting and client-delivery discipline acquired with H&L Web Design to co-found Prospect’iA / Solvia the very next year as a recurring-revenue AI SaaS.',
+            fr: 'Capitalisation sur la rigueur commerciale acquise avec H&L Web Design pour co-fonder dès l’année suivante le SaaS B2B récurrent Prospect’iA / Solvia.',
+          },
+        },
+      ],
+      resultsAndImpact: [
+        {
+          en: 'Signed and delivered custom websites to several paying local SMB, independent, and shop clients while completing my first year of electrical engineering studies.',
+          fr: "Signature et livraison de sites sur mesure pour plusieurs clients payants (PME, indépendants et commerces locaux) en parallèle de la validation de ma 1re année de BUT GEII.",
+        },
+        {
+          en: 'Established a continuous two-year entrepreneurial trajectory—evolving from solo manual web delivery (H&L Web Design, 2024–2025) to an automated AI B2B SaaS venture (Prospect’iA / Solvia, 2025–2026).',
+          fr: "Mise en place d'une véritable continuité entrepreneuriale sur deux ans : de la prestation web manuelle en solo (H&L Web Design, 2024–2025) jusqu'à un SaaS B2B IA (Prospect'iA / Solvia, 2025–2026).",
+        },
+      ],
+      transferableMscSkills: [
+        { en: 'Early entrepreneurial initiative: cold B2B sales, client needs translation, and real commercial accountability from Year 1 (TMI / EIT).', fr: 'Initiative entrepreneuriale précoce : prospection B2B, traduction des besoins clients et responsabilité commerciale dès la 1re année (TMI / EIT).' },
+        { en: 'Structured project scoping, quality control, and on-time client handover under tight academic workload constraints (IEM / SDM).', fr: 'Cadrage projet, contrôle qualité et livraison client dans les délais en parallèle d’un cursus technique exigeant (IEM / SDM).' },
+      ],
+    },
+    gallery: [
+      {
+        type: 'image',
+        src: '/images/hl-web-design-studio.svg',
+        storySection: '02',
+        alt: {
+          en: 'H&L Web Design 4-stage delivery workflow and entrepreneurial progression to Prospect’iA',
+          fr: 'Workflow de livraison en 4 étapes H&L Web Design et progression entrepreneuriale vers Prospect’iA',
+        },
+        caption: {
+          en: 'Repeatable 4-stage freelance studio workflow (Discovery → Manual WordPress/Webflow Build → Responsive QA → Handover) that paved the way for Prospect’iA.',
+          fr: 'Processus structuré en 4 étapes (Prospection → Intégration manuelle WordPress/Webflow → QA Responsive → Livraison) ayant servi de tremplin vers Prospect’iA.',
+        },
+        aspect: 'wide',
       },
     ],
   },

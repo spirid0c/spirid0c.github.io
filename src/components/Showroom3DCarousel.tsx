@@ -36,6 +36,8 @@ const MODEL_TUNING: Record<Model3dId, ModelTuning> = {
   hb9cv: { frontScale: 0.64, backScale: 0.44, initialYaw: -0.45, yLift: 0.16 },
   safe: { frontScale: 0.62, backScale: 0.44, initialYaw: -0.18 },
   sumo: { frontScale: 0.66, backScale: 0.46, initialYaw: -0.52 },
+  hand: { frontScale: 0.70, backScale: 0.48, initialYaw: -0.18 },
+  hlweb: { frontScale: 0.68, backScale: 0.46, initialYaw: -0.2 },
 };
 
 function createBeamGradientTexture(): THREE.CanvasTexture {
@@ -136,17 +138,22 @@ export const Showroom3DCarousel: React.FC<Showroom3DCarouselProps> = ({
   const targetAngleRef = useRef<number>(0);
 
   const count = items.length;
-  const step = count > 0 ? (Math.PI * 2) / count : Math.PI * 2;
+  const isPair = count === 2;
+  const step = isPair ? 1.24 : count > 0 ? (Math.PI * 2) / count : Math.PI * 2;
 
   useEffect(() => {
     onSelectRef.current = onSelectIndex;
   }, [onSelectIndex]);
 
   // Compute smooth shortest-arc rotation target whenever activeIndex updates.
-  // Moving forward (+1 via Right arrow) pulls the next project smoothly from
-  // the RIGHT background into the foreground spotlight, aligned with 01 -> 07.
+  // Moving forward (+1 via Right arrow) pulls the next item smoothly from
+  // the RIGHT background into the foreground spotlight.
   useEffect(() => {
     activeIndexRef.current = activeIndex;
+    if (isPair) {
+      targetAngleRef.current = activeIndex * step;
+      return;
+    }
     const twoPi = Math.PI * 2;
     const desiredMod = ((activeIndex * step) % twoPi + twoPi) % twoPi;
     const currentMod = ((targetAngleRef.current % twoPi) + twoPi) % twoPi;
@@ -154,17 +161,18 @@ export const Showroom3DCarousel: React.FC<Showroom3DCarouselProps> = ({
     if (delta > Math.PI) delta -= twoPi;
     if (delta < -Math.PI) delta += twoPi;
     targetAngleRef.current += delta;
-  }, [activeIndex, step]);
+  }, [activeIndex, step, isPair]);
 
   useEffect(() => {
     const container = mountRef.current;
     if (!container || items.length === 0) return;
 
-    const RING_RADIUS = 6.5;
+    const RING_RADIUS =
+      count === 2 ? 5.15 : count === 3 ? 5.0 : count <= 5 ? 5.85 : 7.5;
     const FLOOR_Y = -1.36;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x070b14, 0.044);
+    scene.fog = new THREE.FogExp2(0x070b14, count <= 3 ? 0.031 : 0.038);
 
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
@@ -604,8 +612,8 @@ export const Showroom3DCarousel: React.FC<Showroom3DCarouselProps> = ({
         slot.rimMat.color.copy(tmpColor);
         slot.rimMat.opacity = isHovered ? 0.92 : 0.22 + frontFocus * 0.72;
 
-        // Animate foreground & visible neighbor digital twins live; lightly throttle far back
-        if (cosA > -0.25) {
+        // Animate foreground & visible neighbor digital twins live
+        if (cosA > -0.65 || count <= 3) {
           slot.handle.update(elapsed, dt);
         }
       }

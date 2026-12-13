@@ -227,8 +227,8 @@ export const BackgroundPage: React.FC = () => {
 
             <div className="mt-5 flex flex-col items-start gap-5 sm:flex-row sm:items-center">
               <img
-                src="/images/miles-pennington.webp"
-                alt="Prof. Miles Pennington — Co-Director, DLX Design Lab, The University of Tokyo"
+                src="/images/hyunjung-kim.jpg"
+                alt="Dr. Hyunjung Kim — Lecturer & Project Lead, DLX Design Lab, The University of Tokyo"
                 loading="lazy"
                 className="h-20 w-20 shrink-0 rounded-xl object-cover object-top ring-1 ring-hairline shadow-sm sm:h-24 sm:w-24"
               />

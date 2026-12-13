@@ -1229,4 +1229,304 @@ export const PROJECT_COMPONENTS: Record<Model3dId, ComponentHotspotSpec[]> = {
       cameraPreset: { theta: -0.68, phi: 0.74, radius: 4.0 },
     },
   ],
+
+  // ---------------------------------------------------------------------------
+  // 08. 5-DOF TENDON-DRIVEN ROBOTIC HAND (DU ROBOTIQUE × DU TSS) — 5 CALLOUTS
+  // ---------------------------------------------------------------------------
+  hand: [
+    {
+      id: 'phalanges',
+      code: '1',
+      docTag: 'Biomechanics · FDM 3D',
+      partNumber: '5-DOF Articulated 3D-Printed Anatomy',
+      name: {
+        en: '3D-Printed Articulated Phalanges (5 DOF)',
+        fr: 'Phalanges Articulées Imprimées 3D (5 DOF)',
+      },
+      role: {
+        en: 'Piece-by-piece 3D-modeled and printed palm, knuckles, and multi-segment phalanges replicating natural human finger flexion across all five digits.',
+        fr: 'Paume, articulations et phalanges modélisées et imprimées en 3D pièce par pièce pour reproduire la flexion anatomique des cinq doigts.',
+      },
+      specs: [
+        { label: { en: 'Degrees of Freedom', fr: 'Degrés de liberté' }, value: '5 Independent Digits (5 DOF)' },
+        { label: { en: 'Fabrication', fr: 'Fabrication' }, value: 'FDM 3D Printing · Pin Joints' },
+      ],
+      decision: {
+        en: 'Printed modular phalanges individually rather than monolithic flexures so any worn joint or broken link could be swapped in minutes during Hackathon integration.',
+        fr: 'Impression modulaire pièce par pièce afin de pouvoir remplacer rapidement une articulation ou une phalange pendant l’intégration du Hackathon.',
+      },
+      image: '/images/robotic-hand-demo.jpg',
+      imageFit: 'cover',
+      imageCaption: {
+        en: 'Real 3D-printed 5-DOF articulated hand mirroring the operator glove',
+        fr: 'Main articulée 5 DOF imprimée 3D reproduisant le geste du gant',
+      },
+      datasheetUrl: 'https://www.u-bordeaux.fr/',
+      datasheetLabel: { en: 'DU Robotique · Univ. Bordeaux', fr: 'DU Robotique · Univ. Bordeaux' },
+      calloutOffset: [-98, -60],
+      cameraPreset: { theta: 0.35, phi: 0.96, radius: 4.35 },
+    },
+    {
+      id: 'servos',
+      code: '2',
+      docTag: 'Actuation · PWM',
+      partNumber: '5× Micro-Servomotors (PWM Array)',
+      name: {
+        en: '5-Channel Micro-Servo Actuator Bank',
+        fr: 'Banc de 5 Servomoteurs PWM',
+      },
+      role: {
+        en: 'Five compact PWM servomotors mounted in the wrist cradle pulling each finger’s tendon independently according to real-time mapped glove angles.',
+        fr: 'Cinq servomoteurs PWM montés dans le poignet tirant individuellement chaque tendon en fonction des angles mappés depuis le gant.',
+      },
+      specs: [
+        { label: { en: 'Actuation', fr: 'Actionnement' }, value: '5× PWM Micro-Servos (0–180°)' },
+        { label: { en: 'Control Loop', fr: 'Commande' }, value: 'Smooth Real-Time Angle Mapping' },
+      ],
+      decision: {
+        en: 'Centralized all five servos inside the wrist housing instead of the fingers themselves, slashing distal inertia and keeping finger motion snappy.',
+        fr: 'Déport des cinq servomoteurs dans le poignet plutôt que dans les doigts afin de réduire l’inertie distale et d’assurer une flexion réactive.',
+      },
+      image: '/images/robotic-hand-demo.jpg',
+      imageFit: 'cover',
+      imageCaption: {
+        en: 'Wrist-mounted 5-servo actuator array visible on the desktop rig',
+        fr: 'Banc de 5 servomoteurs monté au poignet sur le banc de test',
+      },
+      datasheetUrl: 'https://www.towerpro.com.tw/product/mg90s-3/',
+      datasheetLabel: { en: 'Micro-Servo PWM Reference', fr: 'Référence Servomoteur PWM' },
+      calloutOffset: [-110, 26],
+      cameraPreset: { theta: 0.48, phi: 1.12, radius: 3.9 },
+    },
+    {
+      id: 'mcu',
+      code: '3',
+      docTag: 'Embedded · Mapping',
+      partNumber: 'Embedded Slave Reception Controller',
+      name: {
+        en: 'Reception & Servo Mapping Controller',
+        fr: 'Carte de Réception & Mapping Embarqué',
+      },
+      role: {
+        en: 'Embedded C firmware developed by our DU Robotics team to receive continuous sensor streams from the DU TSS glove, filter jitter, and compute calibrated PWM servo targets.',
+        fr: 'Firmware C embarqué développé par notre équipe DU Robotique pour recevoir les flux du gant DU TSS, filtrer le bruit et calculer les consignes PWM calibrées.',
+      },
+      specs: [
+        { label: { en: 'Architecture', fr: 'Architecture' }, value: 'Master (Glove) → Slave (Hand)' },
+        { label: { en: 'Firmware Role', fr: 'Rôle Firmware' }, value: 'Serial Parsing & Angle Mapping' },
+      ],
+      decision: {
+        en: 'Decoupled raw glove sensor transcription (owned by DU TSS) from mechanical servo calibration and clamping on our receiver MCU so both teams could iterate in parallel.',
+        fr: 'Découplage entre la transcription brute du gant (équipe DU TSS) et la calibration mécanique des butées sur notre contrôleur pour itérer en parallèle.',
+      },
+      image: '/images/robotic-hand-demo.jpg',
+      imageFit: 'cover',
+      imageCaption: {
+        en: 'Embedded controller & harness integrated at the wrist base',
+        fr: 'Contrôleur embarqué et faisceau intégrés à la base du poignet',
+      },
+      datasheetUrl: 'https://www.microchip.com/en-us/product/atmega328p',
+      datasheetLabel: { en: 'Embedded MCU Architecture', fr: 'Architecture MCU Embarquée' },
+      calloutOffset: [86, 62],
+      cameraPreset: { theta: 0.22, phi: 1.08, radius: 3.85 },
+    },
+    {
+      id: 'glove',
+      code: '4',
+      docTag: 'DU TSS · Master HMI',
+      partNumber: '5-Channel Flex-Sensor Teleoperation Glove',
+      name: {
+        en: 'Instrumented Flex-Sensor Master Glove',
+        fr: 'Gant Maître à Capteurs de Flexion (DU TSS)',
+      },
+      role: {
+        en: 'Ergonomic master glove co-engineered with DU TSS (Health Technology) students, embedding five resistive flex sensors and a wrist voltage-divider stage for live hand tracking.',
+        fr: 'Gant maître co-conçu avec les étudiants du DU TSS (Technologie au Service de la Santé), équipé de cinq capteurs de flexion résistifs et ponts diviseurs au poignet.',
+      },
+      specs: [
+        { label: { en: 'Sensing', fr: 'Capteurs' }, value: '5× Resistive Flex Sensors' },
+        { label: { en: 'Partner Track', fr: 'Partenariat' }, value: 'DU TSS (Health Tech) × DU Robotique' },
+      ],
+      decision: {
+        en: 'Defined a clear hardware/software interface contract between the DU TSS glove team and our actuation team before the Hackathon, enabling same-day live system convergence.',
+        fr: 'Définition d’un contrat d’interface matériel/logiciel clair entre l’équipe gant (DU TSS) et notre équipe actionnement avant le Hackathon pour réussir l’intégration en une journée.',
+      },
+      image: '/images/robotic-hand-demo.jpg',
+      imageFit: 'cover',
+      imageCaption: {
+        en: 'White flex-sensor master glove driving the robotic hand in real time',
+        fr: 'Gant blanc à capteurs de flexion pilotant la main robotisée en temps réel',
+      },
+      datasheetUrl: 'https://www.spectrasymbol.com/product/flex-sensors/',
+      datasheetLabel: { en: 'Flex Sensor Principle', fr: 'Principe Capteur de Flexion' },
+      calloutOffset: [108, 12],
+      cameraPreset: { theta: -0.35, phi: 0.92, radius: 4.15 },
+    },
+    {
+      id: 'tendons',
+      code: '5',
+      docTag: 'Mechanics · Transmission',
+      partNumber: 'Tensioned Tendon Routing & Desktop Stand',
+      name: {
+        en: 'Tendon Routing Cables & Acrylic Stand',
+        fr: 'Tendons Sous Tension & Socle de Banc',
+      },
+      role: {
+        en: 'Tensioned filament cables acting as flexor tendons routed through internal phalanx channels, anchored atop a rigid black acrylic desktop test stand.',
+        fr: 'Fils tendus jouant le rôle de tendons fléchisseurs guidés dans les phalanges, montés sur un socle rigide noir pour les essais en direct.',
+      },
+      specs: [
+        { label: { en: 'Transmission', fr: 'Transmission' }, value: 'Tensioned Cable Tendons' },
+        { label: { en: 'Validation', fr: 'Validation' }, value: 'Live Real-Time Hackathon Demo' },
+      ],
+      decision: {
+        en: 'Pre-tensioned each tendon individually against servo zero-positions so finger closing stays repeatable without slack or overshoot during rapid gestures.',
+        fr: 'Pré-tensionnement individuel de chaque tendon sur le zéro servomoteur afin d’assurer une fermeture répétable sans jeu ni dépassement.',
+      },
+      image: '/images/robotic-hand-demo.jpg',
+      imageFit: 'cover',
+      imageCaption: {
+        en: 'Complete tabletop prototype with rigid acrylic stand during live testing',
+        fr: 'Prototype complet sur socle acrylique lors des essais temps réel',
+      },
+      datasheetUrl: 'https://www.u-bordeaux.fr/',
+      datasheetLabel: { en: 'Biomechanics Lab Overview', fr: 'Présentation Labo Biomécanique' },
+      calloutOffset: [-92, 54],
+      cameraPreset: { theta: 0.58, phi: 1.04, radius: 4.1 },
+    },
+  ],
+
+  // ---------------------------------------------------------------------------
+  // 09. H&L WEB DESIGN — BESPOKE WORDPRESS & WEBFLOW STUDIO — 4 CALLOUTS
+  // ---------------------------------------------------------------------------
+  hlweb: [
+    {
+      id: 'monitor',
+      code: '1',
+      docTag: 'Webflow · WordPress',
+      partNumber: 'Hand-Crafted Desktop Architecture',
+      name: {
+        en: 'Manual Web Design & Integration (No AI)',
+        fr: 'Conception & Intégration Manuelle (Sans IA)',
+      },
+      role: {
+        en: 'Custom business websites designed and integrated manually in WordPress and Webflow during Year 1 of BUT GEII, before AI site generators existed.',
+        fr: 'Sites vitrines et métiers conçus et intégrés à la main sur WordPress et Webflow dès la 1re année de BUT GEII, avant l’ère des générateurs IA.',
+      },
+      specs: [
+        { label: { en: 'Platforms', fr: 'Plateformes' }, value: 'WordPress & Webflow' },
+        { label: { en: 'Execution', fr: 'Approche' }, value: '100% Manual Build (Zero AI)' },
+      ],
+      decision: {
+        en: 'Chose Webflow for bespoke visual flexibility and WordPress when local businesses needed familiar back-office autonomy and wide plugin compatibility.',
+        fr: 'Choix de Webflow pour les interfaces sur mesure et de WordPress lorsque les clients privilégiaient un back-office familier et autonome.',
+      },
+      image: '/images/hl-web-design-studio.svg',
+      imageFit: 'contain',
+      imageCaption: {
+        en: 'H&L Web Design end-to-end client delivery architecture',
+        fr: 'Processus de conception et livraison client H&L Web Design',
+      },
+      datasheetUrl: 'https://webflow.com/',
+      datasheetLabel: { en: 'Webflow Platform', fr: 'Plateforme Webflow' },
+      calloutOffset: [0, -86],
+      cameraPreset: { theta: 0.08, phi: 1.04, radius: 4.4 },
+    },
+    {
+      id: 'mobile',
+      code: '2',
+      docTag: 'UX · Breakpoints',
+      partNumber: 'Multi-Device Responsive Layouts',
+      name: {
+        en: 'Responsive Desktop, Tablet & Mobile Tuning',
+        fr: 'Adaptation Responsive Desktop & Mobile',
+      },
+      role: {
+        en: 'Dedicated layout tuning across desktop, tablet, and mobile viewports so local customers browsing on smartphones get fast, clear contact funnels.',
+        fr: 'Ajustement minutieux des grilles sur ordinateur, tablette et smartphone afin d’offrir une navigation rapide et claire aux clients locaux.',
+      },
+      specs: [
+        { label: { en: 'Breakpoints', fr: 'Formats' }, value: 'Desktop · Tablet · Mobile' },
+        { label: { en: 'Optimization', fr: 'Optimisation' }, value: 'SEO Structure & Fast Assets' },
+      ],
+      decision: {
+        en: 'Prioritized mobile-first contact CTAs and clean hierarchy because local business traffic overwhelmingly lands from mobile search and Google Maps.',
+        fr: 'Priorité donnée aux parcours de contact mobiles et à une hiérarchie lisible, la majorité du trafic des commerces locaux provenant du smartphone.',
+      },
+      image: '/images/hl-web-design-studio.svg',
+      imageFit: 'contain',
+      imageCaption: {
+        en: 'Multi-device responsive workflow and QA pipeline',
+        fr: 'Chaîne de contrôle qualité responsive multi-écrans',
+      },
+      datasheetUrl: 'https://wordpress.org/',
+      datasheetLabel: { en: 'WordPress Ecosystem', fr: 'Écosystème WordPress' },
+      calloutOffset: [-108, 12],
+      cameraPreset: { theta: -0.58, phi: 1.06, radius: 4.1 },
+    },
+    {
+      id: 'cms',
+      code: '3',
+      docTag: 'CMS · Handover',
+      partNumber: 'Structured Client-Editable CMS',
+      name: {
+        en: 'Editable CMS & Autonomous Handover',
+        fr: 'CMS Structuré & Autonomie Client',
+      },
+      role: {
+        en: 'Structured page sections, media templates, and short client walkthroughs so business owners could update hours, offers, and photos independently.',
+        fr: 'Structuration propre des sections, gabarits médias et prise en main rapide afin que chaque client puisse mettre à jour ses offres en autonomie.',
+      },
+      specs: [
+        { label: { en: 'Deliverables', fr: 'Livrables' }, value: 'CMS + Domain + SSL + Training' },
+        { label: { en: 'Ownership', fr: 'Pilotage' }, value: 'Solo Execution (H&L Web Design)' },
+      ],
+      decision: {
+        en: 'Built clean reusable CMS templates instead of hard-coded pages to minimize post-delivery maintenance overhead alongside full-time engineering studies.',
+        fr: 'Création de gabarits CMS réutilisables plutôt que de pages figées afin de limiter la maintenance après livraison en parallèle du BUT GEII.',
+      },
+      image: '/images/hl-web-design-studio.svg',
+      imageFit: 'contain',
+      imageCaption: {
+        en: 'Modular CMS architecture and handover workflow',
+        fr: 'Architecture CMS modulaire et passation client',
+      },
+      datasheetUrl: 'https://webflow.com/cms',
+      datasheetLabel: { en: 'CMS Architecture', fr: 'Architecture CMS' },
+      calloutOffset: [108, 10],
+      cameraPreset: { theta: 0.56, phi: 1.02, radius: 4.1 },
+    },
+    {
+      id: 'delivery',
+      code: '4',
+      docTag: 'Venture · B2B Sales',
+      partNumber: 'Direct Prospecting & Paying Clients',
+      name: {
+        en: 'B2B Outreach, Scoping & Paying Clients',
+        fr: 'Prospection B2B, Devis & Clients Payants',
+      },
+      role: {
+        en: 'Direct commercial outreach to local SMBs, independents, and shops—managing discovery calls, scoping, pricing, and live production launch across several paying clients.',
+        fr: 'Démarchage direct auprès de PME, indépendants et commerces locaux : cadrage du besoin, tarification et mise en ligne pour plusieurs clients payants.',
+      },
+      specs: [
+        { label: { en: 'Traction', fr: 'Traction' }, value: 'Several Paying Local Clients' },
+        { label: { en: 'Follow-On Venture', fr: 'Suite' }, value: "Foundation for Prospect'iA SaaS" },
+      ],
+      decision: {
+        en: 'Running client acquisition and delivery solo in Year 1 forged the commercial discipline and B2B discovery instincts later scaled into Prospect’iA / Solvia.',
+        fr: 'Piloter seul prospection et livraison dès la 1re année a forgé la rigueur commerciale et l’écoute client ensuite réinvesties dans Prospect’iA / Solvia.',
+      },
+      image: '/images/hl-web-design-studio.svg',
+      imageFit: 'contain',
+      imageCaption: {
+        en: 'Entrepreneurial progression from H&L Web Design to Prospect’iA SaaS',
+        fr: 'Progression entrepreneuriale de H&L Web Design vers le SaaS Prospect’iA',
+      },
+      datasheetUrl: 'https://www.maformationimmo.fr/itw-prospectia-immobilier-2-0-prevost/',
+      datasheetLabel: { en: "Follow-On: Prospect'iA", fr: "Suite : Prospect'iA" },
+      calloutOffset: [96, 68],
+      cameraPreset: { theta: 0.42, phi: 1.12, radius: 3.9 },
+    },
+  ],
 };

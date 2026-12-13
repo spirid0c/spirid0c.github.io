@@ -186,7 +186,7 @@ export const UI_COPY = {
       },
     ],
     filters: [
-      { id: 'all' as const, label: { en: 'All (7)', fr: 'Tous (7)' } },
+      { id: 'all' as const, label: { en: 'All (9)', fr: 'Tous (9)' } },
       { id: 'interactive-research' as ProjectCategory, label: { en: 'Research & HMI', fr: 'Recherche & IHM' } },
       { id: 'product-venture' as ProjectCategory, label: { en: 'Product & Venture', fr: 'Produit & Venture' } },
       { id: 'rf-robotics' as ProjectCategory, label: { en: 'RF & Robotics', fr: 'RF & Robotique' } },
@@ -203,10 +203,10 @@ export const UI_COPY = {
     colEducation: { en: 'Education & Certifications', fr: 'Formation & Responsabilités' },
     endorsementQuote:
       '“He not only created a project website (oc-1.vercel.app) but also developed a physical control interface and its housing, which was a new challenge for him... His contributions and overall work ethic consistently exceeded the typical expectations for an intern student.”',
-    endorsementAuthor: 'Prof. Miles Pennington',
+    endorsementAuthor: 'Hyunjung Kim',
     endorsementRole: {
-      en: 'Co-Director, DLX Design Lab · Institute of Industrial Science, The University of Tokyo (June 2026)',
-      fr: 'Co-directeur, DLX Design Lab · Institute of Industrial Science, Université de Tokyo (juin 2026)',
+      en: 'Internship Supervisor, DLX Design Lab · Institute of Industrial Science, The University of Tokyo (countersigned by Prof. Miles Pennington, Co-Director · June 2026)',
+      fr: 'Maître de stage, DLX Design Lab · Institute of Industrial Science, Université de Tokyo (contresigné par le Prof. Miles Pennington, Co-directeur · juin 2026)',
     },
     viewRelated: { en: 'Case study', fr: 'Étude de cas' },
   },
@@ -253,8 +253,8 @@ export const UI_COPY = {
       {
         code: 'TMI / EIT',
         fit: {
-          en: "Prospect'iA B2B SaaS commercialization & interdisciplinary co-design at UTokyo DLX.",
-          fr: "Commercialisation SaaS B2B (Prospect'iA) & co-conception R&D à UTokyo DLX.",
+          en: "Entrepreneurial track (H&L Web Design → Prospect'iA B2B SaaS) & UTokyo DLX co-design.",
+          fr: "Continuité entrepreneuriale (H&L Web Design → SaaS Prospect'iA) & R&D à UTokyo DLX.",
         },
       },
     ],
@@ -392,6 +392,24 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
     },
     highlights: [],
     relatedSlug: 'prospectia-solvia',
+  },
+  {
+    period: { en: '2024 – 2025', fr: '2024 – 2025' },
+    kind: 'venture',
+    badge: { en: 'VENTURE · WEB STUDIO', fr: 'VENTURE · STUDIO WEB' },
+    title: {
+      en: 'Founder — H&L Web Design',
+      fr: 'Fondateur — H&L Web Design',
+    },
+    organization: { en: 'H&L Web Design (Independent Activity)', fr: 'H&L Web Design (Activité Indépendante)' },
+    mscTracks: ['tmi', 'iem'],
+    location: { en: 'Bordeaux, France', fr: 'Bordeaux, France' },
+    summary: {
+      en: 'Independently prospected local SMBs and hand-crafted custom WordPress & Webflow websites (pre-AI era) for several paying clients during Year 1 of BUT GEII.',
+      fr: 'Prospection de PME/commerces locaux et création manuelle sur mesure de sites WordPress & Webflow (sans IA) pour plusieurs clients payants dès la 1re année de BUT GEII.',
+    },
+    highlights: [],
+    relatedSlug: 'hl-web-design',
   },
   {
     period: { en: '2024 – 2027', fr: '2024 – 2027' },

@@ -3146,13 +3146,809 @@ function buildMoistureScene(scene: THREE.Object3D) {
   };
 }
 
+// ============================================================================
+// 08. 5-DOF TENDON-DRIVEN ROBOTIC HAND + TELEOPERATION FLEX GLOVE (DU ROBOTIQUE × DU TSS)
+// ============================================================================
+
+type HandGestureMode = 'demo' | 'open' | 'fist' | 'peace';
+
+function buildHandScene(scene: THREE.Object3D) {
+  const root = new THREE.Group();
+  scene.add(root);
+
+  const floorY = -1.04;
+
+  // Materials faithful to the real lab video (matte-black base, metallic bronze-olive 3D-printed skeleton, white flex glove)
+  const benchMat = new THREE.MeshStandardMaterial({
+    color: 0x0b101b,
+    roughness: 0.42,
+    metalness: 0.25,
+  });
+  const matteBlackMat = new THREE.MeshStandardMaterial({
+    color: 0x141821,
+    roughness: 0.44,
+    metalness: 0.42,
+  });
+  const bronzePrintMat = new THREE.MeshStandardMaterial({
+    color: 0xa48952,
+    roughness: 0.36,
+    metalness: 0.56,
+  });
+  const darkBronzeMat = new THREE.MeshStandardMaterial({
+    color: 0x6f5b34,
+    roughness: 0.45,
+    metalness: 0.48,
+  });
+  const steelPinMat = new THREE.MeshStandardMaterial({
+    color: 0xd8dee9,
+    roughness: 0.22,
+    metalness: 0.88,
+  });
+  const hornMat = new THREE.MeshStandardMaterial({
+    color: 0xf8fafc,
+    roughness: 0.35,
+    metalness: 0.12,
+  });
+  const tendonMat = new THREE.MeshStandardMaterial({
+    color: 0x94a3b8,
+    roughness: 0.3,
+    metalness: 0.7,
+  });
+  const pcbMat = new THREE.MeshStandardMaterial({
+    color: 0x14532d,
+    roughness: 0.42,
+    metalness: 0.2,
+  });
+  const gloveWhiteMat = new THREE.MeshStandardMaterial({
+    color: 0xf1f5f9,
+    roughness: 0.78,
+    metalness: 0.04,
+  });
+  const flexStripMat = new THREE.MeshStandardMaterial({
+    color: 0x1e293b,
+    roughness: 0.35,
+    metalness: 0.45,
+  });
+  const yellowBoardMat = new THREE.MeshStandardMaterial({
+    color: 0xeab308,
+    roughness: 0.38,
+    metalness: 0.15,
+  });
+  const redWireMat = new THREE.MeshStandardMaterial({
+    color: 0xef4444,
+    roughness: 0.45,
+    metalness: 0.1,
+  });
+
+  // Circular workbench base plate
+  const benchDisc = new THREE.Mesh(new THREE.CylinderGeometry(2.75, 2.85, 0.08, 56), benchMat);
+  benchDisc.position.y = floorY - 0.04;
+  benchDisc.receiveShadow = true;
+  root.add(benchDisc);
+
+  // ---------------- ROBOTIC HAND ASSEMBLY (LEFT-CENTER) ----------------
+  const handAssembly = new THREE.Group();
+  handAssembly.position.set(-0.62, floorY, -0.08);
+  handAssembly.rotation.y = 0.26;
+  root.add(handAssembly);
+
+  // Matte-black acrylic stand base + vertical wrist tower
+  const acrylicBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.92, 1.0, 0.12, 40),
+    matteBlackMat
+  );
+  acrylicBase.position.y = 0.06;
+  acrylicBase.castShadow = true;
+  acrylicBase.receiveShadow = true;
+  handAssembly.add(acrylicBase);
+
+  // 4 silver stand bolts around base perimeter
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.05, 12), steelPinMat);
+    bolt.position.set(Math.cos(a) * 0.78, 0.13, Math.sin(a) * 0.78);
+    handAssembly.add(bolt);
+  }
+
+  // Wrist servo housing column
+  const wristCore = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.78, 0.48), matteBlackMat);
+  wristCore.position.set(0, 0.51, 0);
+  wristCore.castShadow = true;
+  handAssembly.add(wristCore);
+
+  // Side support ribs
+  [-0.54, 0.54].forEach((sx) => {
+    const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.86, 0.56), darkBronzeMat);
+    cheek.position.set(sx, 0.54, 0);
+    cheek.castShadow = true;
+    handAssembly.add(cheek);
+  });
+
+  // 5 Exposed Micro-Servos with Animated Horns & Tendons
+  const servoHorns: THREE.Object3D[] = [];
+  const tendonMeshes: THREE.Mesh[] = [];
+  for (let i = 0; i < 5; i++) {
+    const sx = -0.38 + i * 0.19;
+    const servoBody = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.34, 0.22), matteBlackMat);
+    servoBody.position.set(sx, 0.48, 0.25);
+    servoBody.castShadow = true;
+    handAssembly.add(servoBody);
+
+    const servoCap = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.24), darkBronzeMat);
+    servoCap.position.set(sx, 0.65, 0.25);
+    handAssembly.add(servoCap);
+
+    const hornPivot = new THREE.Group();
+    hornPivot.position.set(sx, 0.56, 0.37);
+    const hornArm = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.18, 0.025), hornMat);
+    hornArm.position.y = 0.07;
+    const hornHub = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.035, 14), steelPinMat);
+    hornHub.rotation.x = Math.PI / 2;
+    hornPivot.add(hornArm, hornHub);
+    handAssembly.add(hornPivot);
+    servoHorns.push(hornPivot);
+
+    // Visible taut tendon line running upward into the palm
+    const tendon = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.008, 0.008, 0.68, 8),
+      tendonMat
+    );
+    tendon.position.set(sx, 0.92, 0.32);
+    handAssembly.add(tendon);
+    tendonMeshes.push(tendon);
+  }
+
+  // Embedded MCU Receiver & Mapping Controller PCB at base front
+  const mcuGroup = new THREE.Group();
+  mcuGroup.position.set(0.56, 0.24, 0.48);
+  mcuGroup.rotation.y = -0.35;
+  mcuGroup.rotation.x = -0.32;
+  handAssembly.add(mcuGroup);
+
+  const mcuPcb = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.05, 0.36), pcbMat);
+  mcuPcb.castShadow = true;
+  mcuGroup.add(mcuPcb);
+
+  const mcuChip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.16), matteBlackMat);
+  mcuChip.position.set(-0.04, 0.04, 0);
+  mcuGroup.add(mcuChip);
+
+  const mcuLedMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+  const mcuLed = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 12), mcuLedMat);
+  mcuLed.position.set(0.16, 0.05, 0.08);
+  mcuGroup.add(mcuLed);
+
+  const mcuGlow = new THREE.PointLight(0x38bdf8, 1.4, 2.0);
+  mcuGlow.position.set(0.16, 0.14, 0.08);
+  mcuGroup.add(mcuGlow);
+
+  // Bronze 3D-Printed Palm Chassis
+  const palmGroup = new THREE.Group();
+  palmGroup.position.set(0, 1.24, 0);
+  handAssembly.add(palmGroup);
+
+  const palmMain = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.72, 0.28), bronzePrintMat);
+  palmMain.castShadow = true;
+  palmGroup.add(palmMain);
+
+  // Sculpted dorsal palm plate + knuckle bar
+  const knuckleBar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.085, 0.085, 1.16, 18),
+    darkBronzeMat
+  );
+  knuckleBar.rotation.z = Math.PI / 2;
+  knuckleBar.position.set(0, 0.35, 0);
+  palmGroup.add(knuckleBar);
+
+  // Build 5 Articulated 3-Phalanx Fingers (0=Thumb, 1=Index, 2=Middle, 3=Ring, 4=Pinky)
+  interface ArticulatedFinger {
+    p1: THREE.Group;
+    p2: THREE.Group;
+    p3: THREE.Group;
+    isThumb: boolean;
+  }
+
+  const buildRobotFinger = (
+    x: number,
+    y: number,
+    z: number,
+    lengths: [number, number, number],
+    width: number,
+    zTilt: number,
+    isThumb = false
+  ): ArticulatedFinger => {
+    const baseMount = new THREE.Group();
+    baseMount.position.set(x, y, z);
+    baseMount.rotation.z = zTilt;
+    if (isThumb) {
+      baseMount.rotation.y = -0.58;
+    }
+    palmGroup.add(baseMount);
+
+    const makeSegment = (len: number, w: number, parent: THREE.Group): THREE.Group => {
+      const joint = new THREE.Group();
+      parent.add(joint);
+
+      const pin = new THREE.Mesh(
+        new THREE.CylinderGeometry(w * 0.32, w * 0.32, w * 1.26, 12),
+        steelPinMat
+      );
+      pin.rotation.z = Math.PI / 2;
+      joint.add(pin);
+
+      const phalanx = new THREE.Mesh(
+        new THREE.BoxGeometry(w, len, w * 0.88),
+        bronzePrintMat
+      );
+      phalanx.position.y = len * 0.5;
+      phalanx.castShadow = true;
+      joint.add(phalanx);
+
+      const darkRib = new THREE.Mesh(
+        new THREE.BoxGeometry(w * 0.52, len * 0.78, w * 0.96),
+        darkBronzeMat
+      );
+      darkRib.position.y = len * 0.5;
+      joint.add(darkRib);
+
+      const tipSocket = new THREE.Group();
+      tipSocket.position.y = len;
+      joint.add(tipSocket);
+      return joint;
+    };
+
+    const p1 = makeSegment(lengths[0], width, baseMount);
+    const p2Parent = new THREE.Group();
+    p2Parent.position.y = lengths[0];
+    p1.add(p2Parent);
+    const p2 = makeSegment(lengths[1], width * 0.88, p2Parent);
+    const p3Parent = new THREE.Group();
+    p3Parent.position.y = lengths[1];
+    p2.add(p3Parent);
+    const p3 = makeSegment(lengths[2], width * 0.76, p3Parent);
+
+    return { p1, p2, p3, isThumb };
+  };
+
+  const robotFingers: ArticulatedFinger[] = [
+    buildRobotFinger(0.62, -0.06, 0.1, [0.36, 0.30, 0.24], 0.17, -0.62, true),
+    buildRobotFinger(0.39, 0.37, 0, [0.42, 0.32, 0.24], 0.155, -0.07),
+    buildRobotFinger(0.13, 0.40, 0, [0.46, 0.35, 0.26], 0.16, 0.0),
+    buildRobotFinger(-0.14, 0.37, 0, [0.42, 0.32, 0.24], 0.15, 0.06),
+    buildRobotFinger(-0.40, 0.31, 0, [0.34, 0.26, 0.21], 0.135, 0.14),
+  ];
+
+  // ---------------- TELEOPERATION MASTER GLOVE (RIGHT FOREGROUND) ----------------
+  const gloveGroup = new THREE.Group();
+  gloveGroup.position.set(1.06, floorY + 0.16, 0.44);
+  gloveGroup.rotation.y = -0.38;
+  root.add(gloveGroup);
+
+  // White glove palm resting slightly tilted like a hand over the bench
+  const glovePalm = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.16, 0.84), gloveWhiteMat);
+  glovePalm.castShadow = true;
+  gloveGroup.add(glovePalm);
+
+  const gloveCuff = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.15, 0.42), gloveWhiteMat);
+  gloveCuff.position.set(0, -0.01, 0.58);
+  gloveGroup.add(gloveCuff);
+
+  // Yellow voltage-divider mini-board mounted on glove wrist (matching real video!)
+  const gloveBoard = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.06, 0.22), yellowBoardMat);
+  gloveBoard.position.set(0.06, 0.1, 0.56);
+  gloveGroup.add(gloveBoard);
+
+  // 5 Articulated White Glove Fingers with Black Resistive Flex Sensor Strips
+  const gloveFingers: ArticulatedFinger[] = [];
+  const buildGloveFinger = (
+    x: number,
+    z: number,
+    lengths: [number, number, number],
+    width: number,
+    yRot: number,
+    isThumb = false
+  ): ArticulatedFinger => {
+    const mount = new THREE.Group();
+    mount.position.set(x, 0, z);
+    mount.rotation.y = yRot;
+    gloveGroup.add(mount);
+
+    const makeGloveSeg = (len: number, w: number, parent: THREE.Group) => {
+      const joint = new THREE.Group();
+      parent.add(joint);
+
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(w, w * 0.78, len), gloveWhiteMat);
+      seg.position.z = -len * 0.5;
+      seg.castShadow = true;
+      joint.add(seg);
+
+      // Black resistive flex-sensor strip on top of each finger
+      const strip = new THREE.Mesh(
+        new THREE.BoxGeometry(w * 0.46, 0.018, len * 0.88),
+        flexStripMat
+      );
+      strip.position.set(0, w * 0.42, -len * 0.5);
+      joint.add(strip);
+
+      return joint;
+    };
+
+    const p1 = makeGloveSeg(lengths[0], width, mount);
+    const p2Host = new THREE.Group();
+    p2Host.position.z = -lengths[0];
+    p1.add(p2Host);
+    const p2 = makeGloveSeg(lengths[1], width * 0.88, p2Host);
+    const p3Host = new THREE.Group();
+    p3Host.position.z = -lengths[1];
+    p2.add(p3Host);
+    const p3 = makeGloveSeg(lengths[2], width * 0.76, p3Host);
+
+    // Subtle red lead wire running back from sensor base to yellow wrist board
+    const wire = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.015, 0.72), redWireMat);
+    wire.position.set(x * 0.65, 0.1, 0.16);
+    wire.rotation.y = -x * 0.35;
+    gloveGroup.add(wire);
+
+    return { p1, p2, p3, isThumb };
+  };
+
+  gloveFingers.push(
+    buildGloveFinger(-0.46, -0.06, [0.28, 0.22, 0.18], 0.14, 0.62, true),
+    buildGloveFinger(-0.30, -0.43, [0.32, 0.25, 0.19], 0.13, 0.06),
+    buildGloveFinger(-0.09, -0.46, [0.36, 0.27, 0.20], 0.135, 0.0),
+    buildGloveFinger(0.12, -0.43, [0.32, 0.24, 0.19], 0.128, -0.05),
+    buildGloveFinger(0.32, -0.37, [0.25, 0.20, 0.16], 0.115, -0.12)
+  );
+
+  // ---------------- LIVE MASTER -> SLAVE TELEMETRY DATA ARC ----------------
+  const linkCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.95, floorY + 0.28, 0.92),
+    new THREE.Vector3(0.42, floorY + 0.68, 0.85),
+    new THREE.Vector3(-0.08, floorY + 0.32, 0.42),
+  ]);
+  const linkTube = new THREE.Mesh(
+    new THREE.TubeGeometry(linkCurve, 32, 0.012, 8, false),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42 })
+  );
+  root.add(linkTube);
+
+  const packetMeshes = Array.from({ length: 4 }, () => {
+    const m = new THREE.Mesh(
+      new THREE.SphereGeometry(0.036, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+    );
+    root.add(m);
+    return m;
+  });
+
+  // Anchors for single-beacon component inspection
+  const anchors: Record<string, THREE.Object3D> = {
+    phalanges: makeAnchor(palmGroup, 0.13, 0.96, 0.06),
+    servos: makeAnchor(handAssembly, 0, 0.56, 0.38),
+    mcu: makeAnchor(mcuGroup, 0, 0.08, 0),
+    glove: makeAnchor(gloveGroup, -0.08, 0.18, -0.35),
+    tendons: makeAnchor(handAssembly, 0, 0.95, 0.34),
+  };
+
+  let gestureMode: HandGestureMode = 'demo';
+  const gloveCurls = [0, 0, 0, 0, 0];
+  const robotCurls = [0, 0, 0, 0, 0];
+
+  const getTargetCurls = (mode: HandGestureMode, t: number): [number, number, number, number, number] => {
+    if (mode === 'open') return [0.04, 0.04, 0.04, 0.04, 0.04];
+    if (mode === 'fist') return [0.85, 0.96, 0.98, 0.98, 0.96];
+    if (mode === 'peace') return [0.82, 0.06, 0.06, 0.96, 0.96];
+
+    // Live Demo Cycle: Open -> Fist -> Peace -> Individual Finger Wave
+    const phase = t % 12;
+    if (phase < 3.0) {
+      const k = 0.5 - 0.5 * Math.cos((phase / 3.0) * Math.PI * 2);
+      return [k * 0.82, k * 0.95, k * 0.98, k * 0.98, k * 0.95];
+    }
+    if (phase < 6.0) {
+      const k = Math.min(1, Math.sin(((phase - 3.0) / 3.0) * Math.PI) * 1.35);
+      return [k * 0.82, 0.06, 0.06, k * 0.96, k * 0.96];
+    }
+    if (phase < 9.5) {
+      const w = phase - 6.0;
+      return [
+        Math.max(0.05, Math.sin(w * 2.2) * 0.8),
+        Math.max(0.05, Math.sin(w * 2.2 - 0.55) * 0.92),
+        Math.max(0.05, Math.sin(w * 2.2 - 1.1) * 0.95),
+        Math.max(0.05, Math.sin(w * 2.2 - 1.65) * 0.95),
+        Math.max(0.05, Math.sin(w * 2.2 - 2.2) * 0.92),
+      ];
+    }
+    return [0.06, 0.06, 0.06, 0.06, 0.06];
+  };
+
+  return {
+    anchors,
+    setGestureMode: (m: HandGestureMode) => {
+      gestureMode = m;
+    },
+    update: (elapsed: number, dt: number) => {
+      const targetGlove = getTargetCurls(gestureMode, elapsed);
+      // Master glove responds first; slave robotic hand follows with realistic ~80 ms servo mapping lag
+      const targetRobot = getTargetCurls(gestureMode, Math.max(0, elapsed - 0.09));
+      const kGlove = 1 - Math.exp(-dt * 9.5);
+      const kRobot = 1 - Math.exp(-dt * 7.5);
+
+      for (let i = 0; i < 5; i++) {
+        gloveCurls[i] += (targetGlove[i] - gloveCurls[i]) * kGlove;
+        robotCurls[i] += (targetRobot[i] - robotCurls[i]) * kRobot;
+
+        // Animate bronze 3D-printed robotic hand phalanges (curling forward +Z toward palm)
+        const rc = robotCurls[i];
+        const rf = robotFingers[i];
+        rf.p1.rotation.x = rc * (rf.isThumb ? 0.72 : 0.92);
+        rf.p2.rotation.x = rc * (rf.isThumb ? 0.85 : 1.05);
+        rf.p3.rotation.x = rc * 0.76;
+
+        // Animate servo horn rotation & subtle tendon pull
+        servoHorns[i].rotation.z = -0.55 + rc * 1.15;
+        tendonMeshes[i].position.y = 0.92 - rc * 0.06;
+
+        // Animate white flex-sensor master glove fingers (curling downward -X)
+        const gc = gloveCurls[i];
+        const gf = gloveFingers[i];
+        gf.p1.rotation.x = -gc * (gf.isThumb ? 0.65 : 0.85);
+        gf.p2.rotation.x = -gc * 0.95;
+        gf.p3.rotation.x = -gc * 0.7;
+      }
+
+      // Stream glowing cyan packets from Master Glove -> Slave Robotic Hand MCU
+      packetMeshes.forEach((pkt, idx) => {
+        const u = (elapsed * 0.65 + idx / packetMeshes.length) % 1;
+        linkCurve.getPointAt(u, pkt.position);
+      });
+
+      mcuGlow.intensity = 1.1 + Math.sin(elapsed * 5.0) * 0.45;
+    },
+    dispose: () => {},
+  };
+}
+
+// ============================================================================
+// 09. H&L WEB DESIGN — BESPOKE WORDPRESS & WEBFLOW STUDIO (ZERO-AI ERA, 2024–2025)
+// ============================================================================
+
+type HlWebViewMode = 'design' | 'wireframe' | 'live';
+
+function drawHlWebScreen(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  mode: HlWebViewMode,
+  elapsed: number
+) {
+  ctx.fillStyle = mode === 'wireframe' ? '#0B1220' : '#0F172A';
+  ctx.fillRect(0, 0, w, h);
+
+  // Browser chrome top bar
+  ctx.fillStyle = '#1E293B';
+  ctx.fillRect(0, 0, w, 34);
+  ['#EF4444', '#F59E0B', '#10B981'].forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(20 + i * 16, 17, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // URL pill
+  ctx.fillStyle = '#0B101B';
+  ctx.fillRect(82, 8, 260, 18);
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = 'bold 10px monospace';
+  ctx.fillText(
+    mode === 'live'
+      ? 'https://client-smb.fr  ·  SSL LIVE'
+      : mode === 'wireframe'
+        ? 'webflow.designer  ·  12-COL GRID'
+        : 'H&L WEB DESIGN  ·  WP / WEBFLOW',
+    92,
+    20
+  );
+
+  // Subtle top-right mode badge
+  ctx.fillStyle = mode === 'live' ? '#047857' : '#1D4ED8';
+  ctx.fillRect(w - 118, 7, 104, 20);
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = 'bold 9.5px monospace';
+  ctx.fillText(
+    mode === 'live' ? 'PRODUCTION OK' : mode === 'wireframe' ? 'BLUEPRINT' : 'HAND-CRAFTED',
+    w - 108,
+    20
+  );
+
+  if (mode === 'wireframe') {
+    // 12-column blueprint grid overlay
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+    ctx.lineWidth = 1;
+    const colW = (w - 48) / 12;
+    for (let c = 0; c <= 12; c++) {
+      const x = 24 + c * colW;
+      ctx.beginPath();
+      ctx.moveTo(x, 42);
+      ctx.lineTo(x, h - 18);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(28, 56, 220, 118);
+    ctx.strokeRect(264, 56, 220, 118);
+    ctx.strokeRect(28, 190, 142, 86);
+    ctx.strokeRect(184, 190, 142, 86);
+    ctx.strokeRect(340, 190, 144, 86);
+
+    ctx.fillStyle = '#7DD3FC';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('HERO_CONTAINER (flex)', 40, 78);
+    ctx.fillText('MEDIA_FRAME (16:10)', 276, 78);
+    ctx.fillText('CMS_CARD_01', 40, 214);
+    ctx.fillText('CMS_CARD_02', 196, 214);
+    ctx.fillText('CMS_CARD_03', 352, 214);
+    return;
+  }
+
+  // Hero block (left)
+  ctx.fillStyle = '#FAF9F6';
+  ctx.font = 'bold 21px sans-serif';
+  ctx.fillText('H&L Web Design', 28, 84);
+
+  ctx.fillStyle = '#38BDF8';
+  ctx.font = 'bold 9.5px monospace';
+  ctx.fillText('WORDPRESS · WEBFLOW · ZERO AI', 28, 105);
+
+  ctx.fillStyle = '#94A3B8';
+  ctx.fillRect(28, 120, 196, 7);
+  ctx.fillRect(28, 134, 168, 7);
+
+  // CTA button
+  ctx.fillStyle = mode === 'live' ? '#10B981' : '#2563EB';
+  ctx.fillRect(28, 154, 108, 26);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 10px monospace';
+  ctx.fillText(mode === 'live' ? 'CLIENT LIVE ✓' : 'DISCOVER →', 42, 171);
+
+  // Right hero visual card
+  const grad = ctx.createLinearGradient(258, 56, 484, 184);
+  grad.addColorStop(0, '#1E3A8A');
+  grad.addColorStop(1, '#0EA5E9');
+  ctx.fillStyle = grad;
+  ctx.fillRect(258, 56, 226, 126);
+
+  // Animated responsive scanline inside visual card
+  const scanX = 266 + ((elapsed * 44) % 190);
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.fillRect(scanX, 62, 18, 114);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 12px monospace';
+  ctx.fillText('CUSTOM SMB SITE', 274, 86);
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.font = '10px monospace';
+  ctx.fillText('SEO · SSL · RESPONSIVE', 274, 104);
+
+  // 3 Lower feature / client KPI cards
+  const cards =
+    mode === 'live'
+      ? [
+          ['HTTPS / SSL', 'ACTIVE'],
+          ['PAGE SPEED', '98 / 100'],
+          ['CLIENTS', 'PAYING SMBs'],
+        ]
+      : [
+          ['01 · DESIGN', 'BESPOKE UI'],
+          ['02 · CMS', 'WP / WEBFLOW'],
+          ['03 · LAUNCH', 'TURNKEY'],
+        ];
+
+  cards.forEach(([label, val], idx) => {
+    const cx = 28 + idx * 156;
+    ctx.fillStyle = '#1E293B';
+    ctx.fillRect(cx, 200, 144, 78);
+    ctx.strokeStyle = mode === 'live' ? 'rgba(16,185,129,0.5)' : 'rgba(56,189,248,0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(cx, 200, 144, 78);
+
+    ctx.fillStyle = mode === 'live' ? '#34D399' : '#7DD3FC';
+    ctx.font = 'bold 9.5px monospace';
+    ctx.fillText(label, cx + 12, 224);
+
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(val, cx + 12, 250);
+  });
+}
+
+function buildHlWebScene(scene: THREE.Object3D) {
+  const root = new THREE.Group();
+  scene.add(root);
+
+  const floorY = -1.04;
+
+  const plinthMat = new THREE.MeshStandardMaterial({
+    color: 0x0b101b,
+    roughness: 0.36,
+    metalness: 0.35,
+  });
+  const aluMat = new THREE.MeshStandardMaterial({
+    color: 0xcbd5e1,
+    roughness: 0.24,
+    metalness: 0.85,
+  });
+  const bezelMat = new THREE.MeshStandardMaterial({
+    color: 0x0f172a,
+    roughness: 0.32,
+    metalness: 0.5,
+  });
+  const glassCardMat = new THREE.MeshStandardMaterial({
+    color: 0x172554,
+    roughness: 0.25,
+    metalness: 0.3,
+    transparent: true,
+    opacity: 0.9,
+  });
+
+  // Base circular studio plinth
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.65, 0.08, 56), plinthMat);
+  plinth.position.y = floorY - 0.04;
+  plinth.receiveShadow = true;
+  root.add(plinth);
+
+  // ---------------- MAIN ULTRAWIDE STUDIO MONITOR ----------------
+  const monitorGroup = new THREE.Group();
+  monitorGroup.position.set(0, floorY, -0.25);
+  root.add(monitorGroup);
+
+  // Aluminum foot & neck
+  const foot = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.06, 0.62), aluMat);
+  foot.position.set(0, 0.03, 0.05);
+  foot.castShadow = true;
+  monitorGroup.add(foot);
+
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.1), aluMat);
+  neck.position.set(0, 0.38, -0.08);
+  neck.rotation.x = 0.14;
+  monitorGroup.add(neck);
+
+  // Monitor body
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(2.74, 1.66, 0.09), bezelMat);
+  frame.position.set(0, 1.32, 0);
+  frame.castShadow = true;
+  monitorGroup.add(frame);
+
+  // Brushed aluminum back shell
+  const backShell = new THREE.Mesh(new THREE.BoxGeometry(2.76, 1.68, 0.03), aluMat);
+  backShell.position.set(0, 1.32, -0.05);
+  monitorGroup.add(backShell);
+
+  // Live procedural desktop website display
+  const screenCanvas = document.createElement('canvas');
+  screenCanvas.width = 512;
+  screenCanvas.height = 300;
+  const screenCtx = screenCanvas.getContext('2d')!;
+  const screenTex = new THREE.CanvasTexture(screenCanvas);
+  screenTex.colorSpace = THREE.SRGBColorSpace;
+  drawHlWebScreen(screenCtx, 512, 300, 'design', 0);
+  screenTex.needsUpdate = true;
+
+  const screenMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.56, 1.48),
+    new THREE.MeshBasicMaterial({ map: screenTex })
+  );
+  screenMesh.position.set(0, 1.32, 0.052);
+  monitorGroup.add(screenMesh);
+
+  // ---------------- FLOATING RESPONSIVE SMARTPHONE (LEFT FOREGROUND) ----------------
+  const mobileGroup = new THREE.Group();
+  mobileGroup.position.set(-1.66, floorY + 0.88, 0.65);
+  mobileGroup.rotation.y = 0.44;
+  mobileGroup.rotation.z = 0.04;
+  root.add(mobileGroup);
+
+  const phoneBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.2, 0.07), bezelMat);
+  phoneBody.castShadow = true;
+  mobileGroup.add(phoneBody);
+
+  const phoneRim = new THREE.Mesh(new THREE.BoxGeometry(0.64, 1.22, 0.04), aluMat);
+  phoneRim.position.z = -0.02;
+  mobileGroup.add(phoneRim);
+
+  const phoneScreen = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.54, 1.08),
+    new THREE.MeshBasicMaterial({ map: screenTex })
+  );
+  phoneScreen.position.z = 0.04;
+  mobileGroup.add(phoneScreen);
+
+  // ---------------- FLOATING WEBFLOW / WORDPRESS CMS BLOCKS (RIGHT FOREGROUND) ----------------
+  const cmsGroup = new THREE.Group();
+  cmsGroup.position.set(1.62, floorY + 0.96, 0.58);
+  cmsGroup.rotation.y = -0.42;
+  root.add(cmsGroup);
+
+  const cmsCard = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.68, 0.05), glassCardMat);
+  cmsCard.castShadow = true;
+  cmsGroup.add(cmsCard);
+
+  const cmsEdge = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(0.98, 0.70, 0.06)),
+    new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 })
+  );
+  cmsGroup.add(cmsEdge);
+
+  // Layered UI blocks inside CMS card
+  const barColors = [0x38bdf8, 0x60a5fa, 0x34d399];
+  barColors.forEach((col, i) => {
+    const bar = new THREE.Mesh(
+      new THREE.BoxGeometry(0.74 - i * 0.12, 0.11, 0.03),
+      new THREE.MeshBasicMaterial({ color: col })
+    );
+    bar.position.set(-0.06 + i * 0.06, 0.17 - i * 0.17, 0.04);
+    cmsGroup.add(bar);
+  });
+
+  // Delivery / Client Launch Badge Cube (front-right plinth)
+  const launchNode = new THREE.Group();
+  launchNode.position.set(1.22, floorY + 0.24, 1.18);
+  root.add(launchNode);
+
+  const launchPad = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.08, 32), bezelMat);
+  launchNode.add(launchPad);
+  const launchRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.28, 0.022, 12, 32),
+    new THREE.MeshBasicMaterial({ color: 0x10b981 })
+  );
+  launchRing.rotation.x = Math.PI / 2;
+  launchRing.position.y = 0.05;
+  launchNode.add(launchRing);
+  const launchLight = new THREE.PointLight(0x38bdf8, 1.3, 2.6);
+  launchLight.position.set(0, 0.28, 0);
+  launchNode.add(launchLight);
+
+  const anchors: Record<string, THREE.Object3D> = {
+    monitor: makeAnchor(monitorGroup, 0, 1.36, 0.1),
+    mobile: makeAnchor(mobileGroup, 0, 0.1, 0.08),
+    cms: makeAnchor(cmsGroup, 0, 0.05, 0.08),
+    delivery: makeAnchor(launchNode, 0, 0.22, 0),
+  };
+
+  let viewMode: HlWebViewMode = 'design';
+  let lastDraw = -1;
+
+  return {
+    anchors,
+    setViewMode: (m: HlWebViewMode) => {
+      viewMode = m;
+      lastDraw = -1;
+    },
+    update: (elapsed: number) => {
+      mobileGroup.position.y = floorY + 0.88 + Math.sin(elapsed * 1.9) * 0.06;
+      cmsGroup.position.y = floorY + 0.96 + Math.cos(elapsed * 1.7) * 0.06;
+      launchRing.rotation.z = elapsed * 1.2;
+      launchLight.color.setHex(viewMode === 'live' ? 0x10b981 : 0x38bdf8);
+
+      if (elapsed - lastDraw > 0.06) {
+        lastDraw = elapsed;
+        drawHlWebScreen(screenCtx, 512, 300, viewMode, elapsed);
+        screenTex.needsUpdate = true;
+      }
+    },
+    dispose: () => {
+      screenTex.dispose();
+    },
+  };
+}
+
 export interface HardwareUnitHandle {
   update: (elapsed: number, dt: number) => void;
   dispose: () => void;
 }
 
 /**
- * Mounts one of the 7 procedural hardware digital twins into an arbitrary
+ * Mounts one of the 8 procedural hardware digital twins into an arbitrary
  * THREE.Object3D parent group so it can be staged inside unified multi-model
  * scenes such as the circular 3D Showroom Carousel.
  */
@@ -3199,6 +3995,20 @@ export function buildHardwareUnit(
     const built = buildMoistureScene(parent);
     return {
       update: (elapsed, dt) => built.update(elapsed, dt),
+      dispose: built.dispose,
+    };
+  }
+  if (model === 'hand') {
+    const built = buildHandScene(parent);
+    return {
+      update: (elapsed, dt) => built.update(elapsed, dt),
+      dispose: built.dispose,
+    };
+  }
+  if (model === 'hlweb') {
+    const built = buildHlWebScene(parent);
+    return {
+      update: (elapsed) => built.update(elapsed),
       dispose: built.dispose,
     };
   }
@@ -3299,6 +4109,8 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
   const setHb9cvAimRef = useRef<((deg: number | null) => void) | null>(null);
   const setHb9cvMatchRef = useRef<((on: boolean) => void) | null>(null);
   const setSumoModeRef = useRef<((m: 'idle' | 'patrol' | 'opponent') => void) | null>(null);
+  const setHandModeRef = useRef<((m: HandGestureMode) => void) | null>(null);
+  const setHlWebModeRef = useRef<((m: HlWebViewMode) => void) | null>(null);
 
   const [safeOpen, setSafeOpen] = useState(false);
   const [safeCaptured, setSafeCaptured] = useState(false);
@@ -3315,6 +4127,8 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
   const [hb9cvRssi, setHb9cvRssi] = useState(-48);
   const [hb9cvS11, setHb9cvS11] = useState(-33.5);
   const [sumoMode, setSumoModeState] = useState<'idle' | 'patrol' | 'opponent'>('idle');
+  const [handMode, setHandModeState] = useState<HandGestureMode>('demo');
+  const [hlWebMode, setHlWebModeState] = useState<HlWebViewMode>('design');
   const [jrcStats, setJrcStats] = useState<JrcTelemetry>({
     score: 0,
     lastReactionMs: 242,
@@ -3357,6 +4171,8 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
     setHb9cvAimDeg(null);
     setHb9cvMatchOn(true);
     setSumoModeState('idle');
+    setHandModeState('demo');
+    setHlWebModeState('design');
   }, [model]);
 
   useEffect(() => {
@@ -3569,6 +4385,24 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
       };
       setMoistureGlobeRef.current = built.setManualGlobeDeg;
       updateModel = (elapsed, dt) => built.update(elapsed, dt, (m) => setMoistureMode(m));
+    } else if (model === 'hand') {
+      const built = buildHandScene(modelContainer);
+      disposeModel = built.dispose;
+      anchorsMap = built.anchors;
+      setHandModeRef.current = (nextMode) => {
+        built.setGestureMode(nextMode);
+        setHandModeState(nextMode);
+      };
+      updateModel = (elapsed, dt) => built.update(elapsed, dt);
+    } else if (model === 'hlweb') {
+      const built = buildHlWebScene(modelContainer);
+      disposeModel = built.dispose;
+      anchorsMap = built.anchors;
+      setHlWebModeRef.current = (nextMode) => {
+        built.setViewMode(nextMode);
+        setHlWebModeState(nextMode);
+      };
+      updateModel = (elapsed) => built.update(elapsed);
     } else {
       const built = buildSafeScene(modelContainer);
       disposeModel = built.dispose;
@@ -4233,6 +5067,95 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
           </button>
         </div>
       )}
+
+      {/* 5-DOF Robotic Hand: Real-Time Teleoperation Gestures */}
+      {model === 'hand' && (
+        <div className="inline-flex items-center gap-0.5 font-mono text-[10.5px]">
+          <button
+            type="button"
+            onClick={() => setHandModeRef.current?.('demo')}
+            className={`rounded-full px-3 py-1.5 font-semibold transition-colors ${
+              handMode === 'demo'
+                ? 'bg-cobalt-600 text-white'
+                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isFr ? 'Démo Gant' : 'Glove Demo'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setHandModeRef.current?.('open')}
+            className={`rounded-full px-3 py-1.5 font-semibold transition-colors ${
+              handMode === 'open'
+                ? 'bg-cobalt-600 text-white'
+                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isFr ? 'Ouverte' : 'Open'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setHandModeRef.current?.('fist')}
+            className={`rounded-full px-3 py-1.5 font-semibold transition-colors ${
+              handMode === 'fist'
+                ? 'bg-cobalt-600 text-white'
+                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isFr ? 'Poing' : 'Fist'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setHandModeRef.current?.('peace')}
+            className={`rounded-full px-3 py-1.5 font-semibold transition-colors ${
+              handMode === 'peace'
+                ? 'bg-cobalt-600 text-white'
+                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isFr ? 'Paix' : 'Peace'}
+          </button>
+        </div>
+      )}
+
+      {/* H&L Web Design: Bespoke Design / Wireframe Grid / Client Production */}
+      {model === 'hlweb' && (
+        <div className="inline-flex items-center gap-0.5 font-mono text-[10.5px]">
+          <button
+            type="button"
+            onClick={() => setHlWebModeRef.current?.('design')}
+            className={`rounded-full px-3 py-1.5 font-semibold transition-colors ${
+              hlWebMode === 'design'
+                ? 'bg-cobalt-600 text-white'
+                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isFr ? 'Design' : 'Design'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setHlWebModeRef.current?.('wireframe')}
+            className={`rounded-full px-3 py-1.5 font-semibold transition-colors ${
+              hlWebMode === 'wireframe'
+                ? 'bg-cobalt-600 text-white'
+                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isFr ? 'Grille CSS' : 'Grid'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setHlWebModeRef.current?.('live')}
+            className={`rounded-full px-3 py-1.5 font-semibold transition-colors ${
+              hlWebMode === 'live'
+                ? 'bg-emerald-600 text-white'
+                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {isFr ? 'Mise en ligne' : 'Live Client'}
+          </button>
+        </div>
+      )}
     </>
   );
 
@@ -4390,6 +5313,10 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
               `3D · KRAKENSDR · AOA ${String(gravesAoa).padStart(3, '0')}° · ${gravesCalib ? 'CAL −70.61°' : 'RAW UNCALIB'}`}
             {model === 'moisture' &&
               `3D · VINCI #182 · HMI → GLOBE · ${moistureMode === 'wind' ? 'WIND' : 'RAIN'}`}
+            {model === 'hand' &&
+              `3D · 5-DOF HAND · FLEX GLOVE → SERVOS · ${handMode.toUpperCase()}`}
+            {model === 'hlweb' &&
+              `3D · H&L WEB DESIGN · WP & WEBFLOW · ${hlWebMode.toUpperCase()}`}
           </span>
         </div>
       )}

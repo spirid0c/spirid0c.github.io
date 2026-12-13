@@ -28,7 +28,7 @@ export const HomePage: React.FC = () => {
       num: '01',
       to: '/projects',
       icon: FolderKanban,
-      title: { en: 'Selected Projects (7)', fr: 'Projets Phares (7)' },
+      title: { en: 'Selected Projects (9)', fr: 'Projets Phares (9)' },
       desc: {
         en: 'Interactive 3D showcases, system architectures, RF simulators & case studies.',
         fr: 'Modèles 3D interactifs, architectures système, simulateurs RF & études de cas.',
@@ -40,8 +40,8 @@ export const HomePage: React.FC = () => {
       icon: Briefcase,
       title: { en: 'Background & Evaluation', fr: 'Parcours & Recommandation' },
       desc: {
-        en: 'UTokyo DLX, VINCI 2026, AeroDIODE, Prospect’iA, BUT GEII, DU Robotics & Prof. Pennington review.',
-        fr: 'UTokyo DLX, VINCI 2026, AeroDIODE, Prospect’iA, BUT GEII, DU Robotique & avis Prof. Pennington.',
+        en: 'UTokyo DLX, VINCI 2026, AeroDIODE, Prospect’iA, H&L Web Design, BUT GEII, DU Robotics & Hyunjung Kim review.',
+        fr: 'UTokyo DLX, VINCI 2026, AeroDIODE, Prospect’iA, H&L Web Design, BUT GEII, DU Robotique & avis Hyunjung Kim.',
       },
     },
     {

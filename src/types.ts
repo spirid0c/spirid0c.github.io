@@ -13,7 +13,16 @@ export type ProjectCategory =
   | 'rf-robotics'
   | 'systems-hardware';
 
-export type Model3dId = 'hb9cv' | 'sumo' | 'safe' | 'jrc' | 'prospectia' | 'graves' | 'moisture';
+export type Model3dId =
+  | 'hb9cv'
+  | 'sumo'
+  | 'safe'
+  | 'jrc'
+  | 'prospectia'
+  | 'graves'
+  | 'moisture'
+  | 'hand'
+  | 'hlweb';
 
 export type DiagramId =
   | 'moisture-commons'

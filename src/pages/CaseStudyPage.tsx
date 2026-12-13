@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import {
   ArrowDown,
@@ -23,6 +23,56 @@ import { RfRadarSim } from '../components/RfRadarSim';
 import { Reveal } from '../components/Reveal';
 
 const HardwareModel3D = lazy(() => import('../components/HardwareModel3D'));
+
+const AutoPlayVideo: React.FC<{ src: string }> = ({ src }) => {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.muted = true;
+
+    const tryPlay = () => {
+      el.play().catch(() => {});
+    };
+
+    if (typeof IntersectionObserver === 'undefined') {
+      tryPlay();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          tryPlay();
+        } else {
+          el.pause();
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [src]);
+
+  return (
+    <video
+      ref={videoRef}
+      autoPlay
+      muted
+      loop
+      controls
+      preload="auto"
+      playsInline
+      className="max-h-[420px] w-full object-contain"
+    >
+      <source src={src} type="video/mp4" />
+    </video>
+  );
+};
 
 export const CaseStudyPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -172,14 +222,7 @@ export const CaseStudyPage: React.FC = () => {
                   </button>
                 ) : (
                   <div className="bg-ink">
-                    <video
-                      controls
-                      preload="metadata"
-                      playsInline
-                      className="max-h-[400px] w-full object-contain"
-                    >
-                      <source src={media.src} type="video/mp4" />
-                    </video>
+                    <AutoPlayVideo src={media.src} />
                   </div>
                 )}
                 <figcaption className="border-t border-hairline px-4 py-3 text-xs leading-relaxed text-muted">
