@@ -5370,17 +5370,11 @@ export const HardwareModel3D: React.FC<HardwareModel3DProps> = ({
         </div>
       )}
 
-      {/* Showroom-Style Single Centered Bottom Pill (Showroom Mode Only) */}
-      {!compact && showroomMode && (
+      {/* Minimalist Centered Scroll Action (Showroom Mode Only — Clean, Zero Control Clutter) */}
+      {!compact && showroomMode && bottomLeftSlot && (
         <div className="pointer-events-none absolute inset-x-4 bottom-5 z-20 flex justify-center">
-          <div className="pointer-events-auto inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-2xl bg-ink/80 px-2 py-1.5 shadow-2xl backdrop-blur-xl ring-1 ring-white/15 sm:rounded-full">
-            {modelControls}
-            {bottomLeftSlot && (
-              <>
-                <span className="mx-1 hidden h-4 w-px bg-white/15 sm:inline-block" aria-hidden="true" />
-                {bottomLeftSlot}
-              </>
-            )}
+          <div className="pointer-events-auto inline-flex items-center rounded-full bg-ink/80 p-1.5 shadow-2xl backdrop-blur-xl ring-1 ring-white/15">
+            {bottomLeftSlot}
           </div>
         </div>
       )}

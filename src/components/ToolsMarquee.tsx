@@ -199,7 +199,7 @@ export const ToolsMarquee: React.FC = () => {
   const { lang, t } = useLanguage();
 
   return (
-    <div className="mt-10 rounded-xl border border-hairline bg-surface/80 py-4">
+    <div className="mt-10 rounded-sm border border-hairline bg-surface py-4">
       <div className="flex items-center justify-between px-5 pb-3">
         <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-muted">
           {lang === 'en'
@@ -222,9 +222,9 @@ export const ToolsMarquee: React.FC = () => {
               {TOOLS.map((tool) => (
                 <div
                   key={`${pass}-${tool.name}`}
-                  className="inline-flex shrink-0 items-center gap-2.5 rounded-lg border border-hairline bg-paper px-3.5 py-2 transition-colors hover:border-cobalt-600/50"
+                  className="inline-flex shrink-0 items-center gap-2.5 rounded-sm border border-hairline bg-paper px-3.5 py-2 transition-colors hover:border-cobalt-600/50"
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-surface ring-1 ring-hairline/80">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-sm bg-surface ring-1 ring-hairline/80">
                     {tool.icon}
                   </span>
                   <div className="leading-tight">

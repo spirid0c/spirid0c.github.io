@@ -25,9 +25,9 @@ export const Navbar: React.FC = () => {
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="group flex items-center gap-2.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-600"
+          className="group flex items-center gap-2.5 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-600"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-ink font-mono text-xs font-semibold text-paper transition-colors group-hover:bg-cobalt-700">
+          <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-ink font-mono text-xs font-semibold text-paper transition-colors group-hover:bg-cobalt-700">
             LP
           </span>
           <span className="font-display text-sm font-semibold tracking-tight text-ink">
@@ -42,7 +42,7 @@ export const Navbar: React.FC = () => {
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                `rounded-sm px-3 py-1.5 text-sm font-medium transition-colors ${
                   isActive
                     ? 'bg-cobalt-50 font-semibold text-cobalt-700'
                     : 'text-muted hover:bg-subtle/60 hover:text-ink'
@@ -58,7 +58,7 @@ export const Navbar: React.FC = () => {
           <div
             role="group"
             aria-label="Language switcher"
-            className="inline-flex items-center rounded-md border border-hairline bg-surface p-0.5 font-mono text-xs"
+            className="inline-flex items-center rounded-sm border border-hairline bg-surface p-0.5 font-mono text-xs"
           >
             <button
               type="button"
@@ -85,7 +85,7 @@ export const Navbar: React.FC = () => {
           <a
             href={cvHref}
             download
-            className="hidden items-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-paper transition-colors hover:bg-cobalt-700 sm:inline-flex"
+            className="hidden items-center gap-1.5 rounded-sm bg-ink px-3 py-1.5 text-xs font-medium text-paper transition-colors hover:bg-cobalt-700 sm:inline-flex"
           >
             <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t(UI_COPY.nav.downloadCv)}</span>
@@ -96,7 +96,7 @@ export const Navbar: React.FC = () => {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-hairline bg-surface text-ink md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-hairline bg-surface text-ink md:hidden"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>

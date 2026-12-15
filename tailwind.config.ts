@@ -10,12 +10,12 @@ export default {
         mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
-        paper: '#FAF9F6',
-        surface: '#FFFFFF',
-        subtle: '#F2F3F5',
-        ink: '#111315',
-        muted: '#4B5563',
-        hairline: '#E2E5EA',
+        paper: '#EAEDF0',
+        surface: '#F7F8FA',
+        subtle: '#DFE4EA',
+        ink: '#111419',
+        muted: '#47505E',
+        hairline: '#CFD5DD',
         cobalt: {
           50: '#EFF4FF',
           100: '#DBE7FE',
@@ -26,6 +26,12 @@ export default {
         signal: {
           50: '#ECFDF5',
           700: '#047857',
+        },
+        momiji: {
+          400: '#C94A46',
+          500: '#B53835',
+          600: '#9E2A2B',
+          700: '#7D1E20',
         },
       },
       maxWidth: {

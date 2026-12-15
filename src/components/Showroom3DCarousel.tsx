@@ -1,9 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ChevronLeft, ChevronRight, Move } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { buildHardwareUnit, type HardwareUnitHandle } from './HardwareModel3D';
 import type { Model3dId } from '../types';
+
+export type ShowroomRoomTheme = 'research-elec' | 'rf-telecom' | 'robotics' | 'personal';
 
 export interface ShowroomCarouselItem {
   slug: string;
@@ -16,6 +19,7 @@ interface Showroom3DCarouselProps {
   items: ShowroomCarouselItem[];
   activeIndex: number;
   onSelectIndex: (index: number) => void;
+  roomTheme?: ShowroomRoomTheme;
   showTelemetry?: boolean;
   showHint?: boolean;
   topRightSlot?: React.ReactNode;
@@ -121,10 +125,331 @@ function createTurntableDialTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+function createRoboticsCalibrationGridTexture(): THREE.CanvasTexture {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  ctx.clearRect(0, 0, size, size);
+
+  // Subtle metric mechatronics test-bay calibration grid
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.lineWidth = 1;
+  const step = 64;
+  for (let i = 0; i <= size; i += step) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i, size);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, i);
+    ctx.lineTo(size, i);
+    ctx.stroke();
+  }
+
+  // Crisp amber/slate calibration crosshairs at major intersections
+  ctx.strokeStyle = 'rgba(245, 158, 11, 0.34)';
+  ctx.lineWidth = 1.6;
+  for (let x = 0; x <= size; x += 256) {
+    for (let y = 0; y <= size; y += 256) {
+      ctx.beginPath();
+      ctx.moveTo(x - 10, y);
+      ctx.lineTo(x + 10, y);
+      ctx.moveTo(x, y - 10);
+      ctx.lineTo(x, y + 10);
+      ctx.stroke();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(9, 9);
+  return tex;
+}
+
+function buildThemedRoomArchitecture(
+  scene: THREE.Scene,
+  roomTheme: ShowroomRoomTheme,
+  floorY: number,
+  ringRadius: number,
+  trackCenterZ: number,
+  disposableTextures: THREE.Texture[]
+): void {
+  const archGroup = new THREE.Group();
+  const wallRadius = ringRadius + 4.8;
+
+  if (roomTheme === 'research-elec') {
+    // 1. UTokyo / Architectural Design Lab Gallery: curved slate backdrop + vertical acoustic slats + overhead skylight bar
+    const backWall = new THREE.Mesh(
+      new THREE.CylinderGeometry(wallRadius, wallRadius, 9.2, 64, 1, true, Math.PI * 0.52, Math.PI * 0.96),
+      new THREE.MeshStandardMaterial({
+        color: 0x0c1324,
+        roughness: 0.78,
+        metalness: 0.16,
+        side: THREE.BackSide,
+      })
+    );
+    backWall.position.set(0, floorY + 4.6, trackCenterZ);
+    archGroup.add(backWall);
+
+    // 38 vertical architectural acoustic slats along the curved gallery arc (1 instanced draw call)
+    const slatCount = 38;
+    const slatGeo = new THREE.BoxGeometry(0.12, 8.6, 0.22);
+    const slatMat = new THREE.MeshStandardMaterial({
+      color: 0x17223a,
+      roughness: 0.44,
+      metalness: 0.46,
+    });
+    const slats = new THREE.InstancedMesh(slatGeo, slatMat, slatCount);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < slatCount; i++) {
+      const t = i / (slatCount - 1);
+      const ang = -Math.PI * 0.44 + t * Math.PI * 0.88;
+      const r = wallRadius - 0.18;
+      dummy.position.set(
+        Math.sin(ang) * r,
+        floorY + 4.3,
+        trackCenterZ - Math.cos(ang) * r
+      );
+      dummy.rotation.set(0, -ang, 0);
+      dummy.updateMatrix();
+      slats.setMatrixAt(i, dummy.matrix);
+    }
+    slats.instanceMatrix.needsUpdate = true;
+    archGroup.add(slats);
+
+    // Crisp cool-white overhead architectural skylight diffuser bar
+    const skylightFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(9.6, 0.14, 1.3),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.6 })
+    );
+    skylightFrame.position.set(0, floorY + 7.2, -ringRadius * 0.65);
+    archGroup.add(skylightFrame);
+
+    const skylightLens = new THREE.Mesh(
+      new THREE.PlaneGeometry(9.2, 1.05),
+      new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.88 })
+    );
+    skylightLens.rotation.x = Math.PI / 2;
+    skylightLens.position.set(0, floorY + 7.12, -ringRadius * 0.65);
+    archGroup.add(skylightLens);
+  } else if (roomTheme === 'rf-telecom') {
+    // 2. Minimalist RF Anechoic Chamber: curved rear wall clad with matte-graphite RF absorber pyramids (1 draw call!)
+    const chamberWall = new THREE.Mesh(
+      new THREE.CylinderGeometry(wallRadius + 0.15, wallRadius + 0.15, 9.2, 64, 1, true, Math.PI * 0.5, Math.PI * 1.0),
+      new THREE.MeshStandardMaterial({
+        color: 0x090d18,
+        roughness: 0.92,
+        metalness: 0.08,
+        side: THREE.BackSide,
+      })
+    );
+    chamberWall.position.set(0, floorY + 4.6, trackCenterZ);
+    archGroup.add(chamberWall);
+
+    const cols = 30;
+    const rows = 6;
+    const pyrGeo = new THREE.ConeGeometry(0.42, 0.78, 4);
+    pyrGeo.rotateY(Math.PI / 4); // Align square pyramid bases neatly
+    pyrGeo.rotateX(Math.PI / 2); // Point tip along +Z
+    const pyrMat = new THREE.MeshStandardMaterial({
+      color: 0x161d2e,
+      roughness: 0.86,
+      metalness: 0.14,
+    });
+    const pyramids = new THREE.InstancedMesh(pyrGeo, pyrMat, cols * rows);
+    const dummy = new THREE.Object3D();
+    let idx = 0;
+    for (let r = 0; r < rows; r++) {
+      const py = floorY + 0.75 + r * 0.88;
+      for (let c = 0; c < cols; c++) {
+        const t = c / (cols - 1);
+        const ang = -Math.PI * 0.44 + t * Math.PI * 0.88;
+        const rad = wallRadius - 0.28;
+        dummy.position.set(
+          Math.sin(ang) * rad,
+          py,
+          trackCenterZ - Math.cos(ang) * rad
+        );
+        // Point each absorber pyramid cleanly inward toward chamber center
+        dummy.lookAt(0, py, trackCenterZ);
+        dummy.updateMatrix();
+        pyramids.setMatrixAt(idx++, dummy.matrix);
+      }
+    }
+    pyramids.instanceMatrix.needsUpdate = true;
+    archGroup.add(pyramids);
+
+    // Subtle RF far-field range calibration arc on outer floor
+    const rfRangeRing = new THREE.Mesh(
+      new THREE.RingGeometry(ringRadius + 2.6, ringRadius + 2.66, 96),
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.18,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      })
+    );
+    rfRangeRing.rotation.x = -Math.PI / 2;
+    rfRangeRing.position.set(0, floorY + 0.009, trackCenterZ);
+    archGroup.add(rfRangeRing);
+  } else if (roomTheme === 'robotics') {
+    // 3. Mechatronics Test Bay / Dojo: brushed-steel gantry columns + metric floor calibration grid + warm amber rim accent
+    const steelMat = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      roughness: 0.3,
+      metalness: 0.82,
+    });
+    const darkSteelMat = new THREE.MeshStandardMaterial({
+      color: 0x151d2c,
+      roughness: 0.42,
+      metalness: 0.65,
+    });
+    const amberStripMat = new THREE.MeshBasicMaterial({
+      color: 0xf59e0b,
+      transparent: true,
+      opacity: 0.68,
+    });
+
+    const colAngles = [-0.66, -0.34, 0, 0.34, 0.66];
+    const colRadius = ringRadius + 3.9;
+    colAngles.forEach((ang) => {
+      const colGroup = new THREE.Group();
+      const cx = Math.sin(ang) * colRadius;
+      const cz = trackCenterZ - Math.cos(ang) * colRadius;
+      colGroup.position.set(cx, floorY, cz);
+      colGroup.rotation.y = -ang;
+
+      // Industrial vertical H-profile gantry column
+      const web = new THREE.Mesh(new THREE.BoxGeometry(0.14, 7.6, 0.36), darkSteelMat);
+      web.position.y = 3.8;
+      colGroup.add(web);
+
+      const frontFlange = new THREE.Mesh(new THREE.BoxGeometry(0.36, 7.6, 0.06), steelMat);
+      frontFlange.position.set(0, 3.8, 0.18);
+      colGroup.add(frontFlange);
+
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.16, 0.58), steelMat);
+      plinth.position.y = 0.08;
+      colGroup.add(plinth);
+
+      // Subtle amber telemetry calibration tick on each column
+      const amberTick = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 0.02), amberStripMat);
+      amberTick.position.set(0, 2.35, 0.22);
+      colGroup.add(amberTick);
+
+      archGroup.add(colGroup);
+    });
+
+    // Overhead curved gantry beam linking the steel piers
+    const gantryArc = new THREE.Mesh(
+      new THREE.TorusGeometry(colRadius, 0.14, 10, 48, Math.PI * 0.46),
+      steelMat
+    );
+    gantryArc.rotation.x = Math.PI / 2;
+    gantryArc.rotation.z = Math.PI * 1.27;
+    gantryArc.position.set(0, floorY + 7.25, trackCenterZ);
+    archGroup.add(gantryArc);
+
+    // Etched metric calibration floor grid
+    const gridTex = createRoboticsCalibrationGridTexture();
+    disposableTextures.push(gridTex);
+    const calGrid = new THREE.Mesh(
+      new THREE.CircleGeometry(22, 64),
+      new THREE.MeshBasicMaterial({
+        map: gridTex,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false,
+      })
+    );
+    calGrid.rotation.x = -Math.PI / 2;
+    calGrid.position.set(0, floorY + 0.005, -2.5);
+    archGroup.add(calGrid);
+
+    // Subtle warm-amber industrial rim light paired with clean white key
+    const amberRim = new THREE.DirectionalLight(0xf59e0b, 0.78);
+    amberRim.position.set(6.5, 4.4, -4.2);
+    archGroup.add(amberRim);
+  } else if (roomTheme === 'personal') {
+    // 4. Product & Venture Studio: smooth curved cyclorama cove + twin tall vertical luminous studio softboxes
+    const cycMat = new THREE.MeshStandardMaterial({
+      color: 0x10172c,
+      roughness: 0.62,
+      metalness: 0.22,
+      side: THREE.BackSide,
+    });
+    const cyclorama = new THREE.Mesh(
+      new THREE.CylinderGeometry(wallRadius, wallRadius, 9.6, 72, 1, true, Math.PI * 0.5, Math.PI * 1.0),
+      cycMat
+    );
+    cyclorama.position.set(0, floorY + 4.8, trackCenterZ);
+    archGroup.add(cyclorama);
+
+    // Twin architectural studio softbox light towers flanking the rear arc
+    const housingMat = new THREE.MeshStandardMaterial({
+      color: 0x0f172a,
+      roughness: 0.35,
+      metalness: 0.72,
+    });
+    const diffuserMat = new THREE.MeshBasicMaterial({
+      color: 0xe0ecff,
+      transparent: true,
+      opacity: 0.82,
+    });
+
+    [-0.46, 0.46].forEach((ang) => {
+      const boxGroup = new THREE.Group();
+      const r = ringRadius + 3.5;
+      boxGroup.position.set(
+        Math.sin(ang) * r,
+        floorY + 3.05,
+        trackCenterZ - Math.cos(ang) * r
+      );
+      boxGroup.rotation.y = -ang;
+
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(1.18, 5.2, 0.16), housingMat);
+      boxGroup.add(frame);
+
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 4.96), diffuserMat);
+      face.position.z = 0.086;
+      boxGroup.add(face);
+
+      // Subtle glowing base strip reflecting on the studio floor
+      const baseGlow = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.02, 0.08),
+        new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.6 })
+      );
+      baseGlow.position.set(0, -2.68, 0.09);
+      boxGroup.add(baseGlow);
+
+      archGroup.add(boxGroup);
+    });
+  }
+
+  scene.add(archGroup);
+}
+
+const ROOM_BG_GRADIENTS: Record<ShowroomRoomTheme, string> = {
+  'research-elec':
+    'bg-[radial-gradient(ellipse_at_top,_#14254a_0%,_#090f1d_58%,_#060910_100%)]',
+  'rf-telecom':
+    'bg-[radial-gradient(ellipse_at_top,_#121d38_0%,_#080c16_58%,_#05070e_100%)]',
+  robotics:
+    'bg-[radial-gradient(ellipse_at_top,_#1c2434_0%,_#0a0f18_58%,_#06080f_100%)]',
+  personal:
+    'bg-[radial-gradient(ellipse_at_top,_#1b234d_0%,_#0a0e1d_58%,_#060812_100%)]',
+};
+
 export const Showroom3DCarousel: React.FC<Showroom3DCarouselProps> = ({
   items,
   activeIndex,
   onSelectIndex,
+  roomTheme = 'research-elec',
   showTelemetry = true,
   showHint = true,
   topRightSlot,
@@ -198,11 +523,19 @@ export const Showroom3DCarousel: React.FC<Showroom3DCarouselProps> = ({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.12;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
+
+    // Photorealistic PBR studio reflections (PMREM + RoomEnvironment)
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
+    roomEnv.dispose();
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.78;
 
     // =========================================================================
     // ARCHITECTURAL SHOWROOM LIGHTING
@@ -251,8 +584,19 @@ export const Showroom3DCarousel: React.FC<Showroom3DCarouselProps> = ({
     studioFloor.receiveShadow = true;
     scene.add(studioFloor);
 
-    // Grand circular carousel track connecting all 7 pedestals
+    // Distinct architectural room backdrop tailored to the entered gallery door
+    const disposableRoomTextures: THREE.Texture[] = [];
     const trackCenterZ = -RING_RADIUS;
+    buildThemedRoomArchitecture(
+      scene,
+      roomTheme,
+      FLOOR_Y,
+      RING_RADIUS,
+      trackCenterZ,
+      disposableRoomTextures
+    );
+
+    // Grand circular carousel track connecting all pedestals
     const makeFlatRing = (innerR: number, outerR: number, color: number, opacity: number, y: number, z: number) => {
       const mesh = new THREE.Mesh(
         new THREE.RingGeometry(innerR, outerR, 128),
@@ -636,6 +980,9 @@ export const Showroom3DCarousel: React.FC<Showroom3DCarouselProps> = ({
       floorGlowTex.dispose();
       dialTex.dispose();
       beamTex.dispose();
+      disposableRoomTextures.forEach((tex) => tex.dispose());
+      envRT.dispose();
+      pmremGenerator.dispose();
       scene.traverse((obj) => {
         if (obj instanceof THREE.Mesh) {
           obj.geometry.dispose();
@@ -645,7 +992,7 @@ export const Showroom3DCarousel: React.FC<Showroom3DCarouselProps> = ({
       });
       renderer.dispose();
     };
-  }, [items, step]);
+  }, [items, step, roomTheme]);
 
   const activeItem = items[activeIndex] ?? items[0];
   const prevIndex = (activeIndex - 1 + count) % count;
@@ -654,7 +1001,9 @@ export const Showroom3DCarousel: React.FC<Showroom3DCarouselProps> = ({
   const nextItem = items[nextIndex];
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[radial-gradient(ellipse_at_top,_#162447_0%,_#090E1A_58%,_#060910_100%)]">
+    <div
+      className={`relative h-full w-full overflow-hidden ${ROOM_BG_GRADIENTS[roomTheme]}`}
+    >
       <div ref={mountRef} className="h-full w-full" />
 
       {/* Top-Left Minimal Live Showroom Telemetry Pill */}

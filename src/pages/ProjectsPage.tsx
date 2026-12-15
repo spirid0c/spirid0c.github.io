@@ -29,7 +29,7 @@ const SHOWROOM_POLES: ShowroomPole[] = [
     label: { en: 'Research & Elec', fr: 'Recherche & Élec' },
     shortLabel: { en: 'Research & Elec', fr: 'Recherche & Élec' },
     coverModel: 'moisture',
-    accentHex: '#38bdf8',
+    accentHex: '#1d4ed8',
     projectSlugs: ['moisture-commons', 'jrc-module-joueur'],
   },
   {
@@ -38,7 +38,7 @@ const SHOWROOM_POLES: ShowroomPole[] = [
     label: { en: 'RF & Telecom', fr: 'RF & Télécoms' },
     shortLabel: { en: 'RF & Telecom', fr: 'RF & Télécoms' },
     coverModel: 'graves',
-    accentHex: '#60a5fa',
+    accentHex: '#2563eb',
     projectSlugs: ['seap-graves-radar', 'hb9cv-144mhz-antenna', 'hackrf-433mhz-bench'],
   },
   {
@@ -47,7 +47,7 @@ const SHOWROOM_POLES: ShowroomPole[] = [
     label: { en: 'Robotics', fr: 'Robotique' },
     shortLabel: { en: 'Robotics', fr: 'Robotique' },
     coverModel: 'hand',
-    accentHex: '#f59e0b',
+    accentHex: '#0284c7',
     projectSlugs: ['autonomous-robotics', 'robotic-hand-5dof'],
   },
   {
@@ -56,7 +56,7 @@ const SHOWROOM_POLES: ShowroomPole[] = [
     label: { en: 'Personal Ventures', fr: 'Projets Perso' },
     shortLabel: { en: 'Personal', fr: 'Projets Perso' },
     coverModel: 'prospectia',
-    accentHex: '#a78bfa',
+    accentHex: '#1e40af',
     projectSlugs: ['prospectia-solvia', 'hl-web-design'],
   },
 ];
@@ -91,6 +91,13 @@ const DOOR_PORTAL_SPECS: DoorPortalSpec[] = SHOWROOM_POLES.map((pole) => ({
   rank: pole.rank,
   label: pole.label,
   projectCount: pole.projectSlugs.length,
+  projectTitles: pole.projectSlugs.map(
+    (slug) =>
+      SHOWROOM_PILL_TITLES[slug] ?? {
+        en: SHOWROOM_SHORT_LABELS[slug] ?? slug,
+        fr: SHOWROOM_SHORT_LABELS[slug] ?? slug,
+      }
+  ),
   coverModel: pole.coverModel,
   accentHex: pole.accentHex,
 }));
@@ -140,6 +147,7 @@ export const ProjectsPage: React.FC = () => {
   );
 
   const [projectIdx, setProjectIdx] = useState(0);
+  const [exitingPoleId, setExitingPoleId] = useState<ShowroomPoleId | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Reset sub-showroom index when entering a room
@@ -163,11 +171,15 @@ export const ProjectsPage: React.FC = () => {
 
   const handleEnterPortal = (portalId: string) => {
     if (!isPoleId(portalId)) return;
+    setExitingPoleId(null);
     setProjectIdx(0);
     setSearchParams({ pole: portalId });
   };
 
   const exitToGallery = () => {
+    if (activePoleId) {
+      setExitingPoleId(activePoleId);
+    }
     setSearchParams({});
   };
 
@@ -190,6 +202,7 @@ export const ProjectsPage: React.FC = () => {
       } else if (e.key === 'ArrowLeft') {
         setProjectIdx((prev) => (prev - 1 + len) % len);
       } else if (e.key === 'Escape') {
+        setExitingPoleId(activePoleId);
         setSearchParams({});
       }
     };
@@ -216,7 +229,9 @@ export const ProjectsPage: React.FC = () => {
           ? 'Galerie 3D interactive des projets'
           : 'Interactive 3D Projects Gallery'
       }
-      className="relative h-[calc(100vh-4rem)] min-h-[560px] w-full overflow-hidden border-b border-hairline bg-[#060910]"
+      className={`relative h-[calc(100vh-4rem)] min-h-[560px] w-full overflow-hidden border-b border-hairline ${
+        activePole ? 'bg-[#060910]' : 'bg-[#B2B7BF]'
+      }`}
     >
       {activePole && focusedItem && focusedProject ? (
         <>
@@ -233,6 +248,7 @@ export const ProjectsPage: React.FC = () => {
               items={currentItems}
               activeIndex={projectIdx}
               onSelectIndex={handleSelectProject}
+              roomTheme={activePole.id}
               showTelemetry={false}
               showHint={false}
             />
@@ -329,10 +345,10 @@ export const ProjectsPage: React.FC = () => {
         </>
       ) : (
         <>
-          {/* Level 1: 3D Architectural Gallery Hall with 4 Balanced Doors */}
+          {/* Level 1: 3D Architectural Light Gallery Hall with 4 Balanced Doors */}
           <Suspense
             fallback={
-              <div className="flex h-full w-full items-center justify-center bg-[#060910] font-mono text-xs text-sky-300/80">
+              <div className="flex h-full w-full items-center justify-center bg-[#F4F3EE] font-mono text-xs text-cobalt-700">
                 {isFr ? 'Chargement de la galerie 3D…' : 'Loading 3D Gallery…'}
               </div>
             }
@@ -341,13 +357,15 @@ export const ProjectsPage: React.FC = () => {
               portals={DOOR_PORTAL_SPECS}
               lang={lang}
               onEnterPortal={handleEnterPortal}
+              exitingFromPortalId={exitingPoleId}
+              onExitComplete={() => setExitingPoleId(null)}
             />
           </Suspense>
 
-          {/* Whisper-clean top architectural eyebrow */}
+          {/* Whisper-clean top architectural eyebrow harmonized with gallery */}
           <div className="pointer-events-none absolute inset-x-4 top-5 z-30 flex justify-center">
-            <div className="inline-flex items-center gap-2.5 rounded-full bg-ink/55 px-4 py-1.5 font-mono text-[11px] tracking-[0.2em] text-slate-300/85 uppercase backdrop-blur-md ring-1 ring-white/10">
-              <span className="h-1.5 w-1.5 rounded-full bg-sky-400/80" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2.5 rounded-full bg-paper/85 px-4 py-1.5 font-mono text-[11px] font-medium tracking-[0.2em] text-ink uppercase shadow-sm backdrop-blur-md ring-1 ring-hairline">
+              <span className="h-1.5 w-1.5 rounded-full bg-cobalt-700" aria-hidden="true" />
               <span>
                 {isFr ? 'Showroom · 4 salles' : 'Showroom · 4 Galleries'}
               </span>

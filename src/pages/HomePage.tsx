@@ -1,13 +1,9 @@
-import React from 'react';
+import React, { Suspense, lazy, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUpRight,
-  Briefcase,
-  Compass,
-  Cpu,
   FileDown,
-  FolderKanban,
   Github,
   Linkedin,
   Mail,
@@ -18,78 +14,94 @@ import {
   PROFILE_LINKS,
   UI_COPY,
 } from '../data/siteContent';
+import type { ProjectedBranchTip } from '../components/HeroMomiji3D';
+import { MomijiLeafField } from '../components/MomijiLeafField';
+
+const HeroMomiji3D = lazy(() => import('../components/HeroMomiji3D'));
 
 export const HomePage: React.FC = () => {
   const { lang, t } = useLanguage();
   const cvPrimaryHref = lang === 'en' ? PROFILE_LINKS.cvEn : PROFILE_LINKS.cvFr;
+  const pageContainerRef = useRef<HTMLDivElement>(null);
+  const emitTipsRef = useRef<ProjectedBranchTip[]>([]);
+  const socleBoundsRef = useRef<{ left: number; right: number; y: number } | null>(null);
 
   const directoryCards = [
     {
       num: '01',
       to: '/projects',
-      icon: FolderKanban,
-      title: { en: 'Selected Projects (9)', fr: 'Projets Phares (9)' },
+      title: { en: 'Selected Projects & 3D Gallery', fr: 'Projets Phares & Galerie 3D' },
       desc: {
-        en: 'Interactive 3D showcases, system architectures, RF simulators & case studies.',
-        fr: 'Modèles 3D interactifs, architectures système, simulateurs RF & études de cas.',
+        en: 'Interactive 3D exhibition hall, system architectures, RF simulators & case studies.',
+        fr: 'Salle d’exposition 3D interactive, architectures système, simulateurs RF & études de cas.',
       },
     },
     {
       num: '02',
       to: '/background',
-      icon: Briefcase,
-      title: { en: 'Background & Evaluation', fr: 'Parcours & Recommandation' },
+      title: { en: 'Experience, Research & Academic Review', fr: 'Parcours, Recherche & Recommandation' },
       desc: {
-        en: 'UTokyo DLX, VINCI 2026, AeroDIODE, Prospect’iA, H&L Web Design, BUT GEII, DU Robotics & Hyunjung Kim review.',
-        fr: 'UTokyo DLX, VINCI 2026, AeroDIODE, Prospect’iA, H&L Web Design, BUT GEII, DU Robotique & avis Hyunjung Kim.',
+        en: 'UTokyo DLX, VINCI 2026, AeroDIODE, Prospect’iA, BUT GEII & Dr. Hyunjung Kim evaluation.',
+        fr: 'UTokyo DLX, VINCI 2026, AeroDIODE, Prospect’iA, BUT GEII & évaluation du Dr. Hyunjung Kim.',
       },
     },
     {
       num: '03',
       to: '/skills',
-      icon: Cpu,
-      title: { en: 'Engineering Skills & Stack', fr: 'Compétences & Outils' },
+      title: { en: 'Engineering Skills & Metrology', fr: 'Compétences & Métrologie' },
       desc: {
-        en: '4 systems engineering pillars, 16-tool hardware/software stack & metrology labs.',
-        fr: '4 pôles d’ingénierie système, 16 outils matériel/logiciel & travaux de métrologie.',
+        en: '4 systems engineering pillars, 16-tool hardware/software stack & VNA / RF proofs.',
+        fr: '4 pôles d’ingénierie système, 16 outils matériel/logiciel & relevés VNA / RF.',
       },
     },
     {
       num: '04',
       to: '/vision',
-      icon: Compass,
-      title: { en: 'MSc Focus & Contact', fr: 'Projet MSc & Contact' },
+      title: { en: 'MSc Focus & Direct Contact', fr: 'Projet MSc & Contact Direct' },
       desc: {
-        en: 'Alignment with IEM, SDM & TMI/EIT programs, languages, CVs & direct contact.',
-        fr: 'Alignement IEM, SDM & TMI/EIT, langues, téléchargement CV et prise de contact.',
+        en: '2027 European MSc alignment, downloadable EN/FR CVs & direct inquiries.',
+        fr: 'Alignement MSc européens 2027, CV EN/FR téléchargeables & prise de contact.',
       },
     },
   ];
 
   return (
-    <div>
+    <div ref={pageContainerRef} className="relative">
+      {/* Page-wide foreground interactive Momiji leaf physics & DOM-ledge piles */}
+      <MomijiLeafField
+        pageContainerRef={pageContainerRef}
+        emitTipsRef={emitTipsRef}
+        socleBoundsRef={socleBoundsRef}
+      />
+
       {/* ================================================================= */}
-      {/* HERO — CALM, HIGH-SIGNAL 10-SECOND INTRODUCTION                   */}
+      {/* HERO — MONUMENTAL 3D JAPANESE MAPLE + CALM HIGH-SIGNAL INTRO      */}
       {/* ================================================================= */}
-      <section className="editorial-grid-bg border-b border-hairline">
-        <div className="mx-auto max-w-editorial px-4 pb-14 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pb-16 lg:pt-20">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            {/* Left 7 cols */}
-            <div className="hero-enter lg:col-span-7">
-              <h1 className="font-display text-4xl font-bold leading-[1.06] tracking-tight text-ink sm:text-5xl lg:text-[3.5rem]">
+      <section className="editorial-grid-bg relative overflow-hidden border-b border-hairline">
+        {/* Top Hero Stage: full-width 3D maple anchored right & foreground over spacious text */}
+        <div className="relative">
+          <div className="relative z-10 mx-auto max-w-editorial px-4 pt-12 sm:px-6 sm:pb-12 sm:pt-16 lg:min-h-[580px] lg:px-8 lg:pb-12 lg:pt-20">
+            <div className="hero-enter lg:max-w-[52%]">
+              <h1 className="font-display text-4xl font-bold leading-[1.06] tracking-tight text-ink sm:text-5xl lg:text-[3.4rem]">
                 {t(UI_COPY.hero.headlinePrefix)}{' '}
                 <span className="text-cobalt-700">{t(UI_COPY.hero.headlineAccent)}</span>
               </h1>
 
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+              <p
+                data-leaf-ledge="paragraph"
+                className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
+              >
                 {t(UI_COPY.hero.description)}
               </p>
 
               {/* Focused Primary CTAs */}
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div
+                data-leaf-ledge="cta"
+                className="mt-8 inline-flex flex-wrap items-center gap-3"
+              >
                 <Link
                   to="/projects"
-                  className="inline-flex items-center gap-2 rounded-lg bg-ink px-5 py-3 text-sm font-medium text-paper transition-colors hover:bg-cobalt-700"
+                  className="inline-flex items-center gap-2 rounded-sm bg-ink px-5 py-3 text-sm font-medium text-paper transition-colors hover:bg-cobalt-700"
                 >
                   <span>{t(UI_COPY.hero.ctaProjects)}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -98,7 +110,7 @@ export const HomePage: React.FC = () => {
                 <a
                   href={cvPrimaryHref}
                   download
-                  className="inline-flex items-center gap-2 rounded-lg border border-hairline bg-surface px-5 py-3 text-sm font-medium text-ink transition-colors hover:border-ink"
+                  className="inline-flex items-center gap-2 rounded-sm border border-hairline bg-surface px-5 py-3 text-sm font-medium text-ink transition-colors hover:border-ink"
                 >
                   <FileDown className="h-4 w-4 text-cobalt-700" aria-hidden="true" />
                   <span>{t(UI_COPY.hero.ctaCv)}</span>
@@ -134,40 +146,40 @@ export const HomePage: React.FC = () => {
                 </Link>
               </div>
             </div>
+          </div>
 
-            {/* Right 5 cols — Authentic VINCI 2026 Hangzhou Exhibition Proof */}
-            <div className="hero-enter lg:col-span-5" style={{ animationDelay: '110ms' }}>
-              <Link
-                to="/projects/moisture-commons"
-                className="group block overflow-hidden rounded-xl border border-hairline bg-surface shadow-sm transition-all hover:border-cobalt-600/50 hover:shadow-md"
-              >
-                <div className="relative aspect-[3/2] w-full overflow-hidden bg-ink">
-                  <img
-                    src="/images/moisture-vinci-hangzhou.webp"
-                    alt={
-                      lang === 'en'
-                        ? "Raindrop's Journey Across the Globe (#182) exhibited at VINCI 2026 Art & Media Gallery in Hangzhou"
-                        : "Exposition Raindrop's Journey Across the Globe (#182) à VINCI 2026 Art & Media Gallery à Hangzhou"
-                    }
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                    fetchPriority="high"
-                  />
-                  <span className="absolute left-3.5 top-3.5 rounded bg-ink/85 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-paper backdrop-blur-sm">
-                    {t(UI_COPY.hero.showcaseTag)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-4 p-4">
-                  <p className="text-xs leading-relaxed text-muted">
-                    {t(UI_COPY.hero.showcaseCaption)}
-                  </p>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-cobalt-700 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </div>
-              </Link>
-            </div>
+          {/* Full-bleed Monumental 3D Japanese Maple (foreground on desktop, cleanly below on mobile) */}
+          <div className="pointer-events-none relative h-[360px] w-full sm:absolute sm:inset-0 sm:z-[15] sm:h-full">
+            <Suspense fallback={<div className="h-full w-full" />}>
+              <HeroMomiji3D
+                emitTipsRef={emitTipsRef}
+                socleBoundsRef={socleBoundsRef}
+                pageContainerRef={pageContainerRef}
+              />
+            </Suspense>
+          </div>
+        </div>
+
+        {/* Lower Hero Proof Bands (acting as architectural ground ledges for falling leaves) */}
+        <div className="relative z-10 mx-auto max-w-editorial px-4 pb-14 sm:px-6 lg:px-8 lg:pb-16">
+          {/* Quiet Museum Label right above the architectural floor hairline */}
+          <div className="flex items-center justify-end gap-4 pb-2 font-mono text-[10px] tracking-wider text-muted">
+            <span className="hidden uppercase sm:inline">ACER PALMATUM · KOMABA / HANGZHOU</span>
+            <span className="hidden text-hairline sm:inline">·</span>
+            <Link
+              to="/projects/moisture-commons"
+              className="group inline-flex items-center gap-1 font-semibold text-ink/80 transition-colors hover:text-cobalt-700"
+            >
+              <span>ACM VINCI 2026</span>
+              <ArrowUpRight className="h-3 w-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
           </div>
 
           {/* Clean 4-Column Hairline Key Proofs Strip */}
-          <div className="mt-14 grid grid-cols-2 gap-y-6 border-t border-hairline pt-8 lg:grid-cols-4 lg:gap-x-8">
+          <div
+            data-leaf-ledge="hero-floor"
+            className="grid grid-cols-2 gap-y-6 border-t border-hairline pt-8 lg:grid-cols-4 lg:gap-x-8"
+          >
             {UI_COPY.impactStrip.map((item, idx) => (
               <div key={idx} className={idx > 0 ? 'lg:border-l lg:border-hairline lg:pl-6' : ''}>
                 <div className="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
@@ -179,7 +191,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           {/* Quiet Institutional & Industry Infinite Marquee */}
-          <div className="mt-10 border-t border-hairline pt-7">
+          <div data-leaf-ledge="logos-line" className="mt-10 border-t border-hairline pt-7">
             <p className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-muted">
               {t(UI_COPY.hero.affiliationsLabel)}
             </p>
@@ -261,38 +273,33 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {directoryCards.map((card) => {
-              const Icon = card.icon;
-              return (
-                <Link
-                  key={card.to}
-                  to={card.to}
-                  className="group flex flex-col justify-between rounded-xl border border-hairline bg-surface p-6 transition-all duration-200 hover:border-cobalt-600/50 hover:shadow-md"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-cobalt-50 text-cobalt-700 ring-1 ring-cobalt-600/15 transition-colors group-hover:bg-cobalt-700 group-hover:text-paper">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <span className="font-mono text-[11px] font-semibold text-muted">
-                        {card.num}
-                      </span>
-                    </div>
+          <div className="mt-8 divide-y divide-hairline border-y border-hairline">
+            {directoryCards.map((card) => (
+              <Link
+                key={card.to}
+                to={card.to}
+                data-leaf-ledge="toc-row"
+                className="group grid grid-cols-1 items-center gap-3 px-2 py-5 transition-colors hover:bg-surface sm:px-4 md:grid-cols-12 md:gap-6"
+              >
+                <div className="flex items-baseline gap-4 md:col-span-5">
+                  <span className="font-mono text-xs font-semibold text-momiji-600 transition-colors group-hover:text-cobalt-700">
+                    {card.num}
+                  </span>
+                  <h3 className="font-display text-base font-bold text-ink transition-colors group-hover:text-cobalt-700 sm:text-lg">
+                    {t(card.title)}
+                  </h3>
+                </div>
 
-                    <h3 className="mt-4 font-display text-lg font-bold text-ink transition-colors group-hover:text-cobalt-700">
-                      {t(card.title)}
-                    </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-muted">{t(card.desc)}</p>
-                  </div>
+                <p className="text-xs leading-relaxed text-muted md:col-span-5">
+                  {t(card.desc)}
+                </p>
 
-                  <div className="mt-6 inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-cobalt-700">
-                    <span>{lang === 'en' ? 'Open section' : 'Ouvrir'}</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                </Link>
-              );
-            })}
+                <div className="flex items-center justify-start gap-1.5 font-mono text-xs font-semibold text-cobalt-700 md:col-span-2 md:justify-end">
+                  <span>{lang === 'en' ? 'Explore' : 'Explorer'}</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

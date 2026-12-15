@@ -93,8 +93,8 @@ export const UI_COPY = {
   },
   hero: {
     eyebrow: {
-      en: 'International MSc Applicant · IEM / TMI / SDM / EIT',
-      fr: 'Candidat MSc Internationaux · IEM / TMI / SDM / EIT',
+      en: 'European MSc Applicant · Tech Entrepreneurship · Management of Tech · Product Design',
+      fr: 'Candidat MSc Europe · Entrepreneuriat Tech · Management de la Techno · Design Produit',
     },
     headlinePrefix: {
       en: 'Systems Architect &',
@@ -105,10 +105,10 @@ export const UI_COPY = {
       fr: 'Concepteur Produit.',
     },
     description: {
-      en: 'Electrical Engineering & Robotics student bridging embedded hardware, RF systems, 3D WebGL, and B2B venture building—from The University of Tokyo’s DLX Design Lab to ACM-exhibited work and paying SaaS clients.',
-      fr: "Étudiant en GEII & Robotique reliant électronique embarquée, systèmes RF, WebGL 3D et entrepreneuriat B2B — du DLX Design Lab de l'Université de Tokyo à une exposition ACM et de vrais clients SaaS.",
+      en: 'Embedded electronics, RF systems, 3D WebGL, and B2B product engineering—from The University of Tokyo’s DLX Design Lab to ACM-exhibited work and paying SaaS clients.',
+      fr: "Électronique embarquée, systèmes RF, WebGL 3D et entrepreneuriat B2B — du DLX Design Lab de l'Université de Tokyo à une exposition ACM et de vrais clients SaaS.",
     },
-    ctaProjects: { en: 'View Selected Projects', fr: 'Voir les projets' },
+    ctaProjects: { en: 'Enter 3D Gallery', fr: 'Entrer dans la galerie 3D' },
     ctaCv: { en: 'Download CV (EN)', fr: 'Télécharger le CV (FR)' },
     showcaseTag: {
       en: 'ACM VINCI 2026 · HANGZHOU',
@@ -162,26 +162,26 @@ export const UI_COPY = {
       },
       {
         id: 'iem' as const,
-        code: { en: 'IEM · Industrial Eng.', fr: 'IEM · Génie Industriel' },
+        code: { en: 'MoT · Project & Ops', fr: 'MoT · Projet & Opérations' },
         headline: {
-          en: 'Highlighting ISO 9001 V-cycle discipline, V&V qualification, AeroDIODE industrial photonics, reliability (AMDEC), and client-spec delivery.',
+          en: 'Highlighting ISO 9001 V-model discipline, V&V qualification, AeroDIODE industrial photonics, FMEA reliability, and client-spec delivery.',
           fr: 'Mise en avant du cycle en V ISO 9001, de la qualification V&V, du stage AeroDIODE, de la sûreté AMDEC et du pilotage cahier des charges.',
         },
       },
       {
         id: 'sdm' as const,
-        code: { en: 'SDM · System Design', fr: 'SDM · Conception Systèmes' },
+        code: { en: 'Product & Interaction', fr: 'Design Produit & IHM' },
         headline: {
-          en: 'Highlighting end-to-end cyber-physical integration linking custom hardware, RF/SDR DSP, CAD enclosures, robotics, and 3D WebGL interfaces.',
-          fr: 'Mise en avant de l’intégration cyber-physique complète reliant cartes électroniques, DSP RF/SDR, CAO mécanique, robotique et IHM WebGL 3D.',
+          en: 'Highlighting end-to-end cyber-physical prototyping linking tangible hardware, parametric CAD, robotics, user testing, and 3D WebGL interfaces.',
+          fr: 'Mise en avant du prototypage cyber-physique reliant matériel tangible, CAO paramétrique, robotique, tests utilisateurs et IHM WebGL 3D.',
         },
       },
       {
         id: 'tmi' as const,
-        code: { en: 'TMI / EIT · Innovation', fr: 'TMI / EIT · Innovation' },
+        code: { en: 'Tech Entrepreneurship', fr: 'Entrepreneuriat Tech' },
         headline: {
-          en: 'Highlighting B2B SaaS commercialization (Prospect’iA paying clients), interdisciplinary UTokyo DLX co-design, and ACM international exhibition.',
-          fr: 'Mise en avant de la commercialisation SaaS B2B (clients payants Prospect’iA), de la co-conception R&D à UTokyo DLX et de l’exposition ACM.',
+          en: 'Highlighting B2B SaaS commercialization (Prospect’iA paying clients), interdisciplinary UTokyo DLX collaboration, and ACM international exhibition.',
+          fr: 'Mise en avant de la commercialisation SaaS B2B (clients payants Prospect’iA), de la collaboration R&D à UTokyo DLX et de l’exposition ACM.',
         },
       },
     ],
@@ -211,51 +211,69 @@ export const UI_COPY = {
     viewRelated: { en: 'Case study', fr: 'Étude de cas' },
   },
   competenciesSection: {
-    eyebrow: { en: 'CORE CAPABILITIES', fr: 'COMPÉTENCES SYSTÈME' },
+    eyebrow: { en: 'SYSTEMS CAPABILITIES & VERIFIED PROOFS', fr: 'COMPÉTENCES SYSTÈME & PREUVES VÉRIFIÉES' },
     title: {
-      en: 'Four Engineering Pillars',
-      fr: "Quatre Pôles d'Ingénierie",
+      en: 'Four Engineering & Innovation Pillars',
+      fr: "Quatre Pôles d'Ingénierie & d'Innovation",
     },
     labsToggleOpen: {
       en: 'Hide supporting metrology & reliability labs (4)',
       fr: 'Masquer les travaux complémentaires de labo (4)',
     },
     labsToggleClosed: {
-      en: 'View supporting metrology & reliability labs (AMDEC, SCPI, VNA, STM32)',
+      en: 'View supporting metrology & reliability labs (FMEA, SCPI, VNA, STM32)',
       fr: 'Voir les travaux complémentaires de labo (AMDEC, SCPI, VNA, STM32)',
     },
   },
   visionSection: {
-    eyebrow: { en: 'ABOUT & MSC PROJECTION', fr: 'À PROPOS & PROJECTION MSC' },
+    eyebrow: { en: 'MSC PROJECTION · FALL 2027', fr: 'PROJECTION MSC · RENTRÉE 2027' },
     title: {
-      en: 'Connecting Technical Depth with Systems & Innovation Management',
-      fr: "Relier Rigueur Technique, Systèmes Complexes & Management de l'Innovation",
+      en: 'From Hands-On Engineering to Technology, Product & Venture Leadership',
+      fr: "De l'Ingénierie Terrain au Pilotage de Technologies, Produits & Ventures",
     },
     paragraph: {
-      en: 'Designing a verified KiCad PCB, matching a 144 MHz antenna, shipping a 60 FPS WebGL globe at The University of Tokyo, and signing paying SaaS customers taught me that engineering creates real impact only when aligned with system architecture, ergonomics, reliability, and market execution. Through an international MSc in IEM, SDM, TMI, or EIT, I aim to scale this multidisciplinary foundation into complex industrial systems and technology leadership.',
-      fr: "Concevoir un PCB KiCad vérifié, adapter une antenne 144 MHz, livrer un globe WebGL à l'Université de Tokyo et signer des clients SaaS m'ont convaincu qu'un projet technique ne crée de valeur qu'à la jonction entre architecture système, ergonomie, fiabilité et marché. Mon objectif en MSc international (IEM, SDM, TMI ou EIT) est d'amplifier ce socle multidisciplinaire au service de systèmes industriels complexes et de l'innovation.",
+      en: 'Designing verified KiCad PCBs, matching a 144 MHz antenna, shipping a 60 FPS WebGL climate installation at The University of Tokyo, and signing paying B2B SaaS clients taught me a clear lesson: technical execution creates lasting value only when connected to user needs, system reliability, and market strategy. For Fall 2027, I am applying to European MSc programmes at the intersection of engineering, business, and product design to scale this foundation into complex technology ventures and industrial innovation.',
+      fr: "Concevoir des PCB KiCad vérifiés, adapter une antenne 144 MHz, livrer une installation WebGL 60 FPS à l'Université de Tokyo et signer des clients B2B payants m'ont appris une chose essentielle : la rigueur technique ne crée de valeur durable que lorsqu'elle s'articule avec l'usage, la fiabilité industrielle et le marché. Pour la rentrée 2027, je vise un MSc européen à l'interface ingénierie, business et design produit afin d'amplifier ce socle au service de projets technologiques ambitieux.",
     },
     targetTracks: [
       {
-        code: 'IEM',
+        num: '01',
+        code: { en: 'Tech Entrepreneurship & Venture Design', fr: 'Entrepreneuriat Tech & Venture Design' },
+        programs: 'KTH · Chalmers · Lund · Aalto IDBM · TUM · AAU',
         fit: {
-          en: 'ISO 9001 V-cycle, FMEA/AMDEC reliability, Go/No-Go governance & AeroDIODE production.',
-          fr: 'Cycle en V ISO 9001, sûreté AMDEC, jalons Go/No-Go & production chez AeroDIODE.',
+          en: "Proven venture initiative from Year 1 (H&L Web Design → Prospect'iA B2B SaaS with paying real-estate clients), customer discovery, rapid prototyping under uncertainty, and interdisciplinary R&D collaboration.",
+          fr: "Initiative entrepreneuriale prouvée dès la 1re année (H&L Web Design → SaaS B2B Prospect'iA avec clients payants), validation terrain, prototypage rapide sous incertitude et travail pluridisciplinaire.",
         },
+        proofs: [
+          { label: { en: "Prospect'iA / Solvia", fr: "Prospect'iA / Solvia" }, slug: 'prospectia-solvia' },
+          { label: { en: 'H&L Web Design', fr: 'H&L Web Design' }, slug: 'hl-web-design' },
+        ],
       },
       {
-        code: 'SDM',
+        num: '02',
+        code: { en: 'Management of Technology, Project & Ops', fr: 'Management de la Techno, Projet & Ops' },
+        programs: 'TU Delft MoT · NTNU · UiS · Twente · Groningen · Aarhus',
         fit: {
-          en: 'End-to-end cyber-physical integration linking hardware, firmware, CAD, RF & UX.',
-          fr: 'Intégration cyber-physique reliant électronique, firmware, CAO, RF et ergonomie.',
+          en: 'Engineering foundation in ISO 9001 V-Model governance, FMEA reliability, RF/hardware V&V testing, quantitative data pipelines, and incoming industrial photonics integration at AeroDIODE.',
+          fr: 'Socle technique en cycle en V ISO 9001, sûreté AMDEC/FMEA, essais V&V RF/hardware, pipelines de données quantitatifs et intégration photonique industrielle chez AeroDIODE.',
         },
+        proofs: [
+          { label: { en: 'JRC Embedded PCB', fr: 'PCB Embarqué JRC' }, slug: 'jrc-module-joueur' },
+          { label: { en: 'SEAP-GRAVES Radar', fr: 'Radar Passif GRAVES' }, slug: 'seap-graves-radar' },
+        ],
       },
       {
-        code: 'TMI / EIT',
+        num: '03',
+        code: { en: 'Digital & Cyber-Physical Product Design', fr: 'Design Produit Digital & Cyber-Physique' },
+        programs: 'SDU Kolding · Politecnico di Milano · Aalto IDBM · TU Delft',
         fit: {
-          en: "Entrepreneurial track (H&L Web Design → Prospect'iA B2B SaaS) & UTokyo DLX co-design.",
-          fr: "Continuité entrepreneuriale (H&L Web Design → SaaS Prospect'iA) & R&D à UTokyo DLX.",
+          en: 'End-to-end tangible prototyping combining Onshape parametric CAD, embedded sensors, 60 FPS WebGL interfaces, and live public user testing across Tokyo (Komaba/Kashiwa) and Hangzhou (ACM VINCI #182).',
+          fr: 'Prototypage tangible complet mêlant CAO paramétrique Onshape, capteurs embarqués, interfaces WebGL 60 FPS et tests publics en conditions réelles à Tokyo (Komaba/Kashiwa) et Hangzhou (ACM VINCI #182).',
         },
+        proofs: [
+          { label: { en: 'Moisture Commons', fr: 'Moisture Commons' }, slug: 'moisture-commons' },
+          { label: { en: '5-DOF Robotic Hand', fr: 'Main Robotisée 5 DOF' }, slug: 'robotic-hand-5dof' },
+        ],
       },
     ],
     photoCaption: {
@@ -263,8 +281,8 @@ export const UI_COPY = {
       fr: "Komaba Research Campus Open House · Université de Tokyo (juin 2026)",
     },
     languagesInline: {
-      en: 'French (Native) · English (Fluent — UTokyo & ACM working language) · Spanish (Conversational)',
-      fr: 'Français (Natif) · Anglais (Courant — langue de travail UTokyo & ACM) · Espagnol (Bon niveau)',
+      en: 'French (Native) · English (Fluent — UTokyo & ACM working language) · Spanish (Conversational) · Mobile across Europe (Fall 2027)',
+      fr: 'Français (Natif) · Anglais (Courant — langue de travail UTokyo & ACM) · Espagnol (Bon niveau) · Mobile en Europe (Rentrée 2027)',
     },
   },
   contactSection: {
@@ -424,8 +442,8 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
     mscTracks: ['iem', 'sdm'],
     location: { en: 'Gradignan, France', fr: 'Gradignan, France' },
     summary: {
-      en: 'ISO 9001 V-cycle hardware design, KiCad PCB, RF & SDR systems, industrial computing, and reliability engineering (AMDEC).',
-      fr: 'Cycle en V ISO 9001, PCB KiCad, systèmes RF/SDR, informatique industrielle et sûreté de fonctionnement (AMDEC).',
+      en: 'ISO 9001 V-Model hardware engineering, KiCad PCB, RF & SDR systems, industrial computing, and FMEA reliability engineering.',
+      fr: 'Cycle en V ISO 9001, PCB KiCad, systèmes RF/SDR, informatique industrielle et sûreté de fonctionnement (AMDEC/FMEA).',
     },
     highlights: [],
   },
@@ -487,73 +505,121 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
 export const SKILL_PILLARS: SkillPillar[] = [
   {
     code: '01',
-    title: { en: 'Hardware & RF', fr: 'Hardware & RF' },
-    subtitle: { en: 'PCB, Embedded & SDR', fr: 'PCB, Embarqué & SDR' },
+    title: { en: 'Hardware, RF & Embedded Systems', fr: 'Hardware, RF & Systèmes Embarqués' },
+    subtitle: { en: 'PCB · Microcontrollers · SDR Metrology', fr: 'PCB · Microcontrôleurs · Métrologie SDR' },
     mscTracks: ['sdm', 'iem'],
     groups: [
       {
         label: { en: 'Core Stack', fr: 'Socle Clé' },
         items: [
-          'KiCad 2-Layer SMD PCB & Gerbers',
-          'ATmega328P (AVR) & STM32 (CubeMX)',
-          'KrakenSDR, USRP, HackRF One, RTL-SDR',
-          'GNU Radio, MMANA-GAL & USimmics',
-          'VNA Metrology (S11/S21, Smith, TDR)',
+          'KiCad 2-Layer SMD PCB Design, DRC & Gerber Production',
+          'ATmega328P (AVR) & STM32 (CubeMX, Hardware Timers, UART/I2C)',
+          'Coherent SDR & RF Hardware (KrakenSDR, HackRF One, USRP, RTL-SDR)',
+          'Antenna Simulation & Impedance Matching (MMANA-GAL, USimmics)',
+          'VNA Metrology (S11 / S21, Smith Chart, SOL Calibration, Coax TDR)',
         ],
+      },
+    ],
+    proofs: [
+      {
+        label: { en: 'SEAP-GRAVES Passive Radar', fr: 'Radar Passif SEAP-GRAVES' },
+        metric: '143.05 MHz · 5-Ch PDOA',
+        slug: 'seap-graves-radar',
+      },
+      {
+        label: { en: 'JRC Player Module PCB', fr: 'PCB Module Joueur JRC' },
+        metric: '2-Layer SMD · V&V Verified',
+        slug: 'jrc-module-joueur',
       },
     ],
   },
   {
     code: '02',
-    title: { en: 'Software & Data', fr: 'Logiciel & Data' },
-    subtitle: { en: '3D Web, DSP & SaaS', fr: 'Web 3D, DSP & SaaS' },
+    title: { en: 'Applied Math, DSP & Software', fr: 'Maths Appliquées, DSP & Logiciel' },
+    subtitle: { en: 'Signal Processing · 3D WebGL · Full-Stack', fr: 'Traitement Signal · WebGL 3D · Full-Stack' },
     mscTracks: ['sdm', 'tmi'],
     groups: [
       {
         label: { en: 'Core Stack', fr: 'Socle Clé' },
         items: [
-          'Python (NumPy, Matplotlib, PyTorch)',
-          'JavaScript / TypeScript & Three.js',
-          'React, Tailwind & Vercel CI/CD',
-          'Web Serial API & Chrome Ext. (MV3)',
-          'Embedded C/C++, LLM APIs & SCPI',
+          'Python Scientific Stack (NumPy, Matplotlib, PyTorch, SCPI Automation)',
+          'Digital Signal Processing (I/Q Demodulation, Filtering, GNU Radio)',
+          '3D Geodesic Math & Real-Time WebGL Rendering (Three.js, TypeScript)',
+          'Web Applications, React, Tailwind CSS, Chrome Extensions (MV3) & CI/CD',
+          'Embedded C/C++, Non-Blocking State Machines & Web Serial API',
         ],
+      },
+    ],
+    proofs: [
+      {
+        label: { en: 'Moisture Commons (UTokyo)', fr: 'Moisture Commons (UTokyo)' },
+        metric: '60 FPS WebGL · IsoGSM',
+        slug: 'moisture-commons',
+      },
+      {
+        label: { en: '433 MHz HackRF Security Bench', fr: 'Banc Sécurité RF 433 MHz' },
+        metric: 'I/Q DSP · OOK Replay',
+        slug: 'hackrf-433mhz-bench',
       },
     ],
   },
   {
     code: '03',
-    title: { en: 'CAD & Robotics', fr: 'CAO & Robotique' },
-    subtitle: { en: 'Mechatronics & Fab', fr: 'Mécatronique & Fab' },
+    title: { en: 'Product Prototyping, CAD & Robotics', fr: 'Prototypage Produit, CAO & Robotique' },
+    subtitle: { en: 'Parametric CAD · Tangible HMI · Mechatronics', fr: 'CAO Paramétrique · IHM Tangible · Mécatronique' },
     mscTracks: ['sdm', 'iem'],
     groups: [
       {
         label: { en: 'Core Stack', fr: 'Socle Clé' },
         items: [
-          'Onshape 3D Parametric CAD',
-          'Laser Cutting (Kerf Compensation)',
-          'FDM 3D Printing & SMD Assembly',
-          'RoboDK 6-Axis & Dobot Kinematics',
-          'LIDAR / IR / IMU & Non-Blocking FSM',
+          'Onshape Parametric 3D CAD & Tolerance Engineering (Kerf Compensation)',
+          'Rapid Fabrication: Laser Cutting (PMMA), FDM 3D Printing & SMD Assembly',
+          'Tangible Human-Machine Interfaces & Public Exhibition Ergonomics',
+          'Robotic Kinematics (RoboDK 6-Axis, 5-DOF Tendon Actuation)',
+          'Autonomous Navigation (LIDAR, IR/IMU Sensor Fusion, Control Loops)',
         ],
+      },
+    ],
+    proofs: [
+      {
+        label: { en: '5-DOF Robotic Hand', fr: 'Main Robotisée 5 DOF' },
+        metric: 'Onshape CAD · Tendon Drive',
+        slug: 'robotic-hand-5dof',
+      },
+      {
+        label: { en: 'Autonomous Robotics (DU)', fr: 'Robotique Autonome (DU)' },
+        metric: 'LIDAR · Non-Blocking FSM',
+        slug: 'autonomous-robotics',
       },
     ],
   },
   {
     code: '04',
-    title: { en: 'Systems & Venture', fr: 'Systèmes & Venture' },
-    subtitle: { en: 'IEM · SDM · TMI', fr: 'IEM · SDM · TMI' },
+    title: { en: 'Technology Management, Reliability & Venture', fr: 'Management Techno, Fiabilité & Venture' },
+    subtitle: { en: 'V-Model · FMEA · B2B Commercialization', fr: 'Cycle en V · Fiabilité · Commercialisation B2B' },
     mscTracks: ['iem', 'tmi'],
     groups: [
       {
         label: { en: 'Core Stack', fr: 'Socle Clé' },
         items: [
-          'ISO 9001 V-Cycle (CDC / DDC / DDF / DDV)',
-          'Multi-Criteria Trade-Offs (FAD)',
-          'Go / No-Go Gate Governance & V&V',
-          'FMEA / AMDEC & Fault Tree Analysis',
-          'B2B SaaS Launch, Discovery & Billing',
+          'ISO 9001 V-Model Governance, Requirements Engineering & Formal V&V',
+          'Multi-Criteria Architecture Trade-Offs & Stage-Gate Reviews',
+          'Reliability Engineering: FMEA, Probabilistic Fault Trees & Maintenance Plans',
+          'B2B Product Discovery, Customer Validation, Pricing & Stripe Billing',
+          'Cross-Cultural Collaboration (Engineering × Design × Climate Science)',
         ],
+      },
+    ],
+    proofs: [
+      {
+        label: { en: "Prospect'iA / Solvia SaaS", fr: "SaaS Prospect'iA / Solvia" },
+        metric: 'Paying Clients · IAD & BSK',
+        slug: 'prospectia-solvia',
+      },
+      {
+        label: { en: 'H&L Web Design Studio', fr: 'Studio H&L Web Design' },
+        metric: 'B2B Scoping · Delivery',
+        slug: 'hl-web-design',
       },
     ],
   },
@@ -561,30 +627,30 @@ export const SKILL_PILLARS: SkillPillar[] = [
 
 export const LAB_PROOFS: LabProof[] = [
   {
-    tag: 'IEM · RELIABILITY',
-    title: { en: 'FMEA (AMDEC), Fault Trees & PMP', fr: 'AMDEC, Arbres de Défaillances & PMP' },
-    tools: 'Arbre Analyst · Excel TCD · OPSA',
+    tag: 'RELIABILITY · FMEA',
+    title: { en: 'FMEA Criticality, Fault Trees & Maintenance Planning', fr: 'Analyse FMEA/AMDEC, Arbres de Défaillances & Maintenance' },
+    tools: 'Arbre Analyst · Probabilistic Reliability · Preventive Scheduling',
     detail: {
-      en: 'Failure-mode criticality study on a Buhler press, probabilistic fault trees, and preventive maintenance scheduling.',
-      fr: 'Analyse AMDEC sur presse Buhler, modélisation probabiliste par arbres de défaillances et ordonnancement PMP.',
+      en: 'Failure-mode criticality study on an industrial Buhler press, probabilistic fault-tree modeling, and preventive maintenance scheduling.',
+      fr: 'Analyse de criticité sur presse industrielle Buhler, modélisation probabiliste par arbres de défaillances et planification de maintenance préventive.',
     },
   },
   {
     tag: 'INSTRUMENTATION',
-    title: { en: 'Automated SCPI Test Bench (Python)', fr: 'Banc de Mesures SCPI Automatisé' },
-    tools: 'Python · Keysight 34460A · Siglent SDG1032X',
+    title: { en: 'Automated SCPI Test Bench (Python)', fr: 'Banc de Mesures SCPI Automatisé (Python)' },
+    tools: 'Python · PyVISA · Keysight 34460A · Siglent SDG1032X',
     detail: {
-      en: 'Automated USB/VISA discovery, voltage/current logging, and frequency sweeps on lab bench instruments.',
-      fr: 'Pilotage Python d’un multimètre Keysight 34460A et d’un GBF Siglent SDG1032X pour balayages automatisés.',
+      en: 'Automated USB/VISA instrument discovery, voltage/current logging, and scripted frequency sweeps on laboratory bench equipment.',
+      fr: 'Découverte USB/VISA automatisée et pilotage Python d’un multimètre Keysight 34460A et d’un GBF Siglent SDG1032X pour balayages en fréquence.',
     },
   },
   {
     tag: 'RF METROLOGY',
-    title: { en: 'VHF Filter VNA & Coax TDR Analysis', fr: 'Filtre Cavité VHF (VNA) & TDR' },
-    tools: 'TRVNA (SOL Cal) · USimmics · Smith Chart',
+    title: { en: 'VHF Cavity Filter VNA & Coax TDR Analysis', fr: 'Filtre Cavité VHF (VNA) & Réflectométrie TDR' },
+    tools: 'TRVNA (SOL Calibration) · USimmics · Smith Chart',
     detail: {
       en: 'Measured S21/S11 (20–200 MHz), extracted lumped LC circuit equivalents, and ran time-domain stub reflectometry.',
-      fr: 'Relevés VNA S21/S11 (20–200 MHz), modèle LC équivalent sous USimmics et mesures TDR de propagation.',
+      fr: 'Relevés VNA S21/S11 (20–200 MHz), extraction du modèle LC équivalent sous USimmics et mesures TDR de propagation.',
     },
     image: '/images/rf-vna-smith.webp',
     imageAlt: {
@@ -594,11 +660,11 @@ export const LAB_PROOFS: LabProof[] = [
   },
   {
     tag: 'EMBEDDED & IOT',
-    title: { en: 'IMU Interrupts & STM32 LoRa Node', fr: 'IMU sous Interruptions & STM32 LoRa' },
-    tools: 'STM32CubeMX · Hardware Timers · BME280 · RFM95',
+    title: { en: 'Hardware-Timer IMU & STM32 LoRa Telemetry Node', fr: 'IMU sous Interruptions & Nœud LoRa STM32' },
+    tools: 'STM32CubeMX · Hardware Timers · BME280 · RFM95 LoRa',
     detail: {
-      en: 'Low-level IMU register reads via hardware timers for tilt estimation, plus STM32 environmental LoRa telemetry.',
-      fr: 'Acquisition registres IMU par timers/interruptions matérielles et intégration station IoT STM32/LoRa.',
+      en: 'Low-level IMU register acquisition via hardware interrupts for tilt estimation, plus STM32 environmental LoRa telemetry integration.',
+      fr: 'Acquisition registres IMU par interruptions matérielles pour estimation d’inclinaison et intégration d’une station IoT STM32/LoRa.',
     },
   },
 ];

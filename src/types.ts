@@ -129,6 +129,12 @@ export interface TimelineEntry {
   mscTracks?: MscTrack[];
 }
 
+export interface SkillProofLink {
+  label: BilingualText;
+  metric: string;
+  slug: string;
+}
+
 export interface SkillPillar {
   code: string;
   title: BilingualText;
@@ -138,6 +144,7 @@ export interface SkillPillar {
     label: BilingualText;
     items: string[];
   }[];
+  proofs?: SkillProofLink[];
 }
 
 export interface LabProof {
