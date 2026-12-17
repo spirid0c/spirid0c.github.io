@@ -17,6 +17,11 @@
     font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
     letter-spacing: -0.025em;
   }
+
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.005em;
+  }
 }
 
 .editorial-grid-bg {
